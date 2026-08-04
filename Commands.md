@@ -1,0 +1,73 @@
+# Commands
+
+Run `./converter` with no arguments to print help. Media inputs are auto-discovered from `SRC_DIR` (default: the `Output/` folder); scanning is non-recursive.
+
+## Production pipelines
+
+| Command | Description |
+|---|---|
+| `-full`, `-run` | Full production pipeline: image deliverables, audio deliverables (WAV/M4A/MP3 + RF64/BW64 archival companions), main MP4, short MP4 |
+| `-album` | Album version of the full run: 2+ `.mp3`/`.wav`/`.flac` tracks (natural numeric filename order), each normalized to -12 LUFS, joined into one RF64 `album.wav`, then the full-run pipeline |
+
+Full run inputs: exactly 1 source audio (`.flac`/`.wav`/`.mp3`) plus either exactly 1 source image or direct `Horizontal_8K.png` (+ optional `Vertical_8K.png`). See [Full Run Contract](Full-Run-Contract).
+
+## Short video actions
+
+| Command | Description |
+|---|---|
+| `-short` | Exactly 1 image (`.png`/`.jpg`/`.jpeg`) + exactly 1 audio-only file supported by ffmpeg -> one ALAC `_8K_Short.mp4`, capped at 58 s, image fitted into the portrait frame as large as possible with black padding |
+| `-nfttoshort` | Any single audio-only file supported by ffmpeg + image resolution that prefers `Vertical_8K.png`, then an existing `*_NFT8K.png`, then NFT artwork derived from a landscape `*_8K.png` or source image; centered with black top/bottom padding; preserves source loudness |
+| `-m4atomp4` | Exactly 1 `*_8K.png` + exactly 1 `.m4a` -> main MP4 |
+| `-mp4toshort` | One or more `.mp4` -> `_Short.mp4` portrait clips capped at 58 s |
+
+`-mp3toshort` was renamed to `-nfttoshort`; the old flag is rejected with an actionable error. All short outputs preserve source audio loudness and are hard-capped at 58 seconds.
+
+## Audio actions
+
+| Command | Description |
+|---|---|
+| `--hash` | Rename `.wav`/`.flac`/`.mp3`/`.mp4` files to CRC32-based filenames after preflight |
+| `-bass [FREQ_HZ GAIN_DB]` | Same-format `_bass` copies; default boosts 0-80 Hz by 5 dB; negative gain reduces bass |
+| `-loudscan` | Report average, lowest, highest, and top-3 loudest average loudness |
+| `-loudness [TARGET_LUFS]` | Same-format normalized copies (default -12 LUFS, static gain only, peak-constrained when needed) |
+| `-fade [SECONDS]` | Tail-fade same-format `_faded` copies (default 10 s; `-fadeflac` alias) |
+| `-fadecut CUT FADE` | Remove CUT seconds from the end, then fade the final FADE seconds |
+| `-fadeout START DURATION` | Fade from START for DURATION and truncate (accepts `M:SS`/`HH:MM:SS`) |
+| `-fadewav` | Faded RF64 WAV files |
+| `-noise [SECONDS]` | Noise lead-in/tail padding around 2 s silence gaps (default 30 s, noise at -12 LUFS) |
+| `-silence [SECONDS]` | Silent lead-in/tail padding (default 30 s; `.wav`/`.flac`/`.mp4`) |
+| `-mp3clean` | Rewrite MP3s as audio-only, removing artwork/junk streams/metadata |
+| Format conversions | `-flactowav`, `-flactomp3`, `-flactom4a`, `-flactoalbum`, `-flactohash`, `-m4atowav`, `-m4atomp3`, `-m4atoflac`, `-mp3toflac`, `-mp3towav`, `-mp3tom4a`, `-mp3toalbum`, `-mp3tohash`, `-wavtom4a`, `-wavtomp3`, `-wavtoflac`, `-wavtoalbum`, `-wavtohash` |
+
+Album build actions (`-flactoalbum`, `-mp3toalbum`, `-wavtoalbum`) read track order from `album.txt` in the project root where applicable.
+
+## Image actions
+
+| Command | Description |
+|---|---|
+| `-run_pix` | Full image-only pipeline from source images |
+| `-aipix` | `_8K.png` and `_4K.png` variants from `.png` inputs |
+| `-jpgtopng` | `.jpg`/`.jpeg` -> `.png` |
+| `-pngtojpg` | `.png` -> `.jpg` |
+| `-pngtonft` | `*_8K.png` -> `_NFT8K`/`_NFT3K`/`_NFT2K.png` |
+| `-pngto3k`, `-pngto2k` | `*_8K.png` -> square `_3K.png` / `_2K.png` |
+| `-pngto3k1mb`, `-pngto3k5mb` | `*_3K.png` -> `_1MB.jpg` / `_5MB.jpg` |
+| `-pngtojpg1mb`, `-pngtojpg2mb`, `-pngtojpg20mb` | `*_8K.png` -> sized `_1MB`/`_2MB`/`_20MB.jpg` |
+| `-visualsubs` | Generated dot-grid PNG (`--num-dots N`, `--dot-size N`) |
+
+## Maintenance
+
+| Command | Description |
+|---|---|
+| `-doctor` | Validate toolchain, config, encoder/filter support, directories, and optionally current source media |
+| `-clean` | Remove transient/temp files from `OUT_DIR` |
+| `-matrix` | Print the supported conversion matrix |
+| `-list` | List available actions |
+
+## Common options
+
+`--config FILE`, `--profile NAME`, `--src-dir DIR`, `--out-dir DIR`, `--output-dir DIR`, `--output-file FILE` (must resolve directly inside `OUT_DIR`), `--overwrite`, `--keep-full-name`, `--lowercase-prefix`, `--continue-on-error`, `--trailing-silence`, `--sharpness FLOAT`, `--sleep-seconds FLOAT`, `--num-dots N`, `--dot-size N`, `--max-attempts N`, `--seed N`, `--open`, `--debug`.
+
+Removed flags throw explicit errors: `-mp3toshort`, `-jpegtopng`, `-pngtojpeg`, `--recursive`, `--image`, `--audio`, `--album-file`.
+
+Environment variables: `SRC_DIR`, `OUT_DIR`, `OUTPUT_DIR`, `CONFIG_FILE`, `DEBUG`, `CONVERTER_ROOT`, `CONVERTER_NAME`, `CONVERTER_AUTO_INSTALL_DEPS=0` (disable dependency auto-install).

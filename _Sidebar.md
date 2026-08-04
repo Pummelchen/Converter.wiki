@@ -1,0 +1,6 @@
+- [Home](Home)
+- [Commands](Commands)
+- [Full Run Contract](Full-Run-Contract)
+- [Configuration](Configuration)
+- [Architecture](Architecture)
+- [Building and Testing](Building-and-Testing)
