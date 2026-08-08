@@ -15,12 +15,12 @@ Full run inputs: exactly 1 source audio (`.flac`/`.wav`/`.mp3`) plus either exac
 
 | Command | Description |
 |---|---|
-| `-short` | Exactly 1 image (`.png`/`.jpg`/`.jpeg`) + exactly 1 audio-only file supported by ffmpeg -> one ALAC `_8K_Short.mp4`, capped at 58 s, image fitted into the portrait frame as large as possible with black padding |
-| `-nfttoshort` | Any single audio-only file supported by ffmpeg + image resolution that prefers `Vertical_8K.png`, then an existing `*_NFT8K.png`, then NFT artwork derived from a landscape `*_8K.png` or source image; centered with black top/bottom padding; preserves source loudness |
+| `-short` | Exactly 1 image (`.png`/`.jpg`/`.jpeg`) + exactly 1 audio-only file supported by ffmpeg -> one ALAC `_8K_Short.mp4`, capped at 58 s, image fitted into the portrait frame as large as possible with black padding; plus one ALAC `_8K_Short_FullSong.mp4` full-length variant with the same portrait graphics when the audio is longer than 58 s |
+| `-nfttoshort` | Any single audio-only file supported by ffmpeg + image resolution that prefers `Vertical_8K.png`, then an existing `*_NFT8K.png`, then NFT artwork derived from a landscape `*_8K.png` or source image; centered with black top/bottom padding; preserves source loudness -> ALAC `_8K_Short.mp4` capped at 58 s plus ALAC `_8K_Short_FullSong.mp4` full-length variant when the audio is longer |
 | `-m4atomp4` | Exactly 1 `*_8K.png` + exactly 1 `.m4a` -> main MP4 |
 | `-mp4toshort` | One or more `.mp4` -> `_Short.mp4` portrait clips capped at 58 s |
 
-`-mp3toshort` was renamed to `-nfttoshort`; the old flag is rejected with an actionable error. All short outputs preserve source audio loudness and are hard-capped at 58 seconds.
+`-mp3toshort` was renamed to `-nfttoshort`; the old flag is rejected with an actionable error. All short outputs preserve source audio loudness. The standard short clips are hard-capped at 58 seconds; when the source audio is longer, `-short`, `-nfttoshort`, and the full run additionally render a full-length `_FullSong` companion with the same portrait graphics.
 
 ## Audio actions
 

@@ -1,6 +1,6 @@
 # Architecture
 
-`converter` is a local macOS CLI for media production. It coordinates external media tools and project-specific validation around a Swift runtime core. There is no server, API, database, or CI — it is a single-user local pipeline.
+`converter` is a local macOS CLI for media production. It coordinates external media tools and project-specific validation around a Swift runtime core. There is no server, API, or database — it is a single-user local pipeline. CI (GitHub Actions) runs the Swift build and full test suite for pushes and PRs to `main`.
 
 ## Startup flow
 
@@ -42,7 +42,7 @@
 - Media writes go through hidden run-scoped temp files (`.converter-tmp.<pid>.<token>.*`), verified before publishing
 - Publishing backs up an existing destination instead of deleting it and restores it on failure
 - External commands always run through `ProcessRunner` with array arguments
-- Short outputs are hard-capped at 58 seconds; short output stems never repeat `_Short`/`_8K_Short` suffixes
+- Standard short outputs are hard-capped at 58 seconds, with a full-length `_FullSong` companion rendered when the source audio is longer; short output stems never repeat `_Short`/`_8K_Short` suffixes
 
 ## Media flow
 

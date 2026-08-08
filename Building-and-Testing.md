@@ -30,7 +30,7 @@ The root `converter` file is a checked-in prebuilt release binary; only replace 
 swift test --package-path Sources
 ```
 
-122 XCTest tests: 45 unit tests (`converterTests.swift`) and 77 integration tests (`PipelineIntegrationTests.swift`, using isolated workspaces from `IntegrationTestSupport.swift`). Integration tests perform real media processing and require `ffmpeg`/`ffprobe`/`magick`; the full suite takes roughly 6 minutes on Apple Silicon.
+129 XCTest tests: 47 unit tests (`converterTests.swift`) and 82 integration tests (`PipelineIntegrationTests.swift`, using isolated workspaces from `IntegrationTestSupport.swift`). Integration tests perform real media processing and require `ffmpeg`/`ffprobe`/`magick`; the full suite takes roughly 9 minutes on Apple Silicon.
 
 Focused test:
 
@@ -50,4 +50,4 @@ CONVERTER_AUTO_INSTALL_DEPS=0 ./converter -doctor     # check without install si
 
 ## Lint / format / deployment
 
-None configured. There is no CI, Docker, or deployment setup in the repository.
+CI runs the Swift build and full test suite on GitHub Actions (`macos-26` with Swift 6.3.3, installing `ffmpeg`/`ffprobe` and `magick` first) for pushes and pull requests to `main`. There is no Docker or deployment setup.
