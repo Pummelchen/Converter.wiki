@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- macOS 14+ on Apple Silicon (release binary path assumes `arm64-apple-macosx`)
+- macOS 15+ on Apple Silicon (release binary path assumes `arm64-apple-macosx`)
 - Swift tools 6.3.3 or newer compatible Xcode command line tools; the package declares Swift language mode 6
 - Runtime tools: `ffmpeg` (provides `ffmpeg` + `ffprobe`), ImageMagick (`magick`); macOS system `awk`/`sed`
 
