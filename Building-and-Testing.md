@@ -30,7 +30,7 @@ The root `converter` file is a checked-in prebuilt release binary; only replace 
 swift test --package-path Sources
 ```
 
-129 XCTest tests: 47 unit tests (`converterTests.swift`) and 82 integration tests (`PipelineIntegrationTests.swift`, using isolated workspaces from `IntegrationTestSupport.swift`). Integration tests perform real media processing and require `ffmpeg`/`ffprobe`/`magick`; the full suite takes roughly 9 minutes on Apple Silicon.
+138 XCTest tests: 54 unit tests (`converterTests.swift`) and 84 integration tests (`PipelineIntegrationTests.swift`, using isolated workspaces from `IntegrationTestSupport.swift`). Integration tests perform real media processing and require `ffmpeg`/`ffprobe`/`magick`; the full suite takes roughly 9 minutes on Apple Silicon.
 
 Focused test:
 

@@ -30,9 +30,10 @@ Full run inputs: exactly 1 source audio (`.flac`/`.wav`/`.mp3`) plus either exac
 | `-bass [FREQ_HZ GAIN_DB]` | Same-format `_bass` copies; default boosts 0-80 Hz by 5 dB; negative gain reduces bass |
 | `-loudscan` | Report average, lowest, highest, and top-3 loudest average loudness |
 | `-loudness [TARGET_LUFS]` | Same-format normalized copies (default -12 LUFS, static gain only, peak-constrained when needed) |
-| `-fade [SECONDS]` | Tail-fade same-format `_faded` copies (default 10 s; `-fadeflac` alias) |
-| `-fadecut CUT FADE` | Remove CUT seconds from the end, then fade the final FADE seconds |
-| `-fadeout START DURATION` | Fade from START for DURATION and truncate (accepts `M:SS`/`HH:MM:SS`) |
+| `-master` | Same-format `_mastered` copies; stages through the internal WAV and remediates loudness to the mastering target (two-pass loudnorm with one-pass fallback) when the source is out of policy |
+| `-fade [SECONDS]` | Tail-fade same-format copies with settings-specific suffixes such as `_faded_5s` (default 10 s; `-fadeflac` alias) |
+| `-fadecut CUT FADE` | Remove CUT seconds from the end, then fade the final FADE seconds; writes `_fadecut_<CUT>s_<FADE>s` |
+| `-fadeout START DURATION` | Fade from START for DURATION and truncate (accepts `M:SS`/`HH:MM:SS`); writes `_fadeout_<START>s_<DUR>s` |
 | `-fadewav` | Faded RF64 WAV files |
 | `-noise [SECONDS]` | Noise lead-in/tail padding around 2 s silence gaps (default 30 s, noise at -12 LUFS) |
 | `-silence [SECONDS]` | Silent lead-in/tail padding (default 30 s; `.wav`/`.flac`/`.mp4`) |

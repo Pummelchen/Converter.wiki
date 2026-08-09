@@ -26,7 +26,7 @@ Place media inputs in the `Output/` directory (the default source and output dir
 - Run-scoped hidden temp files, backup-based publishing, orphaned temp cleanup
 - In-process BW64 writing via a bundled C++ bridge
 - GitHub Actions CI runs the Swift build and full test suite on every push/PR to `main`
-- 129 XCTest tests (47 unit + 82 real-media integration)
+- 138 XCTest tests (54 unit + 84 real-media integration)
 
 ## Wiki pages
 

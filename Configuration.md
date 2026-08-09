@@ -13,10 +13,10 @@ Built-in profiles: `youtube_master` (default), `youtube_short`, `archive`, `fast
 
 ### Audio standards
 
-- WAV: `WAV_SAMPLE_RATE=192000`, `WAV_CODEC=pcm_f32le`, `WAV_CHANNELS=2`, `WAV_WRITE_BEXT=1`
+- WAV: `WAV_SAMPLE_RATE=96000`, `WAV_CODEC=pcm_s24le`, `WAV_CHANNELS=2`, `WAV_WRITE_BEXT=1`
 - MP3: `MP3_SAMPLE_RATE=48000`, `MP3_BITRATE=320k`, `MP3_CHANNELS=2`, `MP3_MIN_BITRATE_BPS=300000`
 - FLAC: `FLAC_SAMPLE_RATE=48000`, `FLAC_CHANNELS=2`, `FLAC_COMPRESSION_LEVEL=12`
-- M4A: `M4A_BITRATE=lossless` (ALAC; legacy bitrate keys kept for compatibility and ignored), `M4A_SAMPLE_RATE=48000`, `M4A_CHANNELS=2`
+- M4A: ALAC lossless (24-bit, 48 kHz, stereo), `M4A_SAMPLE_RATE=48000`, `M4A_CHANNELS=2`
 
 ### Audio QC targets
 
@@ -24,7 +24,7 @@ Built-in profiles: `youtube_master` (default), `youtube_short`, `archive`, `fast
 
 ### Mastering
 
-Optional canonical WAV mastering/remediation pass before delivery encodes: `MASTERING_ENABLED=0` (off by default), `MASTERING_TARGET_LUFS=-12`, `MASTERING_MAX_TRUE_PEAK_DBTP=-1`, `MASTERING_MAX_LOUDNESS_RANGE=20`.
+Parameters for the explicit `-master` command (never applied automatically): `MASTERING_TARGET_LUFS=-12`, `MASTERING_MAX_TRUE_PEAK_DBTP=-1`, `MASTERING_MAX_LOUDNESS_RANGE=20`.
 
 ### Main MP4 render
 
