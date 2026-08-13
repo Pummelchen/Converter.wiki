@@ -1,6 +1,16 @@
 # Configuration
 
-Project-wide settings live in `config.txt` (key=value, loaded by `ProjectConfig`). Values can be overlaid by a profile, environment variables, and CLI options; schema changes must update `Config.swift` (`supportedKeys`, `apply`, validation), `config.txt`, README, and tests together.
+Project-wide settings live in `config.txt` as `KEY=value` lines. Blank lines and `#` comments are ignored, and unknown keys are skipped rather than treated as errors.
+
+Settings are resolved in this order, each overriding the one before:
+
+1. Built-in defaults
+2. The selected profile
+3. `config.txt`
+4. Environment variables of the same name
+5. Command-line options
+
+Invalid values are rejected at startup with a message naming the key, so a bad setting fails before any media is touched.
 
 ## Profiles
 

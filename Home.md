@@ -1,37 +1,40 @@
 # Converter
 
-Swift-based media converter and YouTube studio production pipeline for macOS Apple Silicon.
+A command-line tool that turns one song and one piece of artwork into a complete, verified upload set for macOS Apple Silicon.
 
-`converter` is a command-line tool that coordinates `ffmpeg`, `ffprobe`, and ImageMagick (`magick`) around project-specific media standards: image deliverables (8K/4K PNG, NFT PNGs, sized JPG exports), audio deliverables (RF64 WAV, ALAC M4A, 320 kbps MP3, RF64/BW64 archival companions), and video deliverables (main MP4, portrait short MP4 capped at 58 seconds, and a full-length `_8K_Short_FullSong.mp4` companion with the same portrait graphics when the source audio is longer).
+You give it an audio file and an image. It gives you back the image deliverables (8K/4K PNG, NFT squares, sized JPG exports), the audio deliverables (RF64 WAV, ALAC M4A, 320 kbps MP3, archival companions), and the video deliverables (a main MP4, a portrait short capped at 58 seconds, and a full-length vertical companion when the song runs longer than the cap).
 
-## Quick start
+Every output is verified before it is published. If a render comes out the wrong size, the wrong codec, silent, or drifted in loudness, converter fails rather than handing you a bad file.
+
+## First run
 
 ```bash
-brew install ffmpeg imagemagick   # runtime tools
-swift build --package-path Sources -c release
-swift test --package-path Sources
-./converter -help
-./converter -doctor
-./converter -full                 # full production pipeline
+brew install ffmpeg imagemagick
+./converter -doctor          # confirms the toolchain is usable
 ```
 
-Place media inputs in the `Output/` directory (the default source and output directory). Discovery is non-recursive; files in subfolders are ignored.
+Put **one audio file** (`.flac`, `.wav`, or `.mp3`) and **one image** (`.png`, `.jpg`, or `.jpeg`) in the `Output/` folder, then:
 
-## Highlights
+```bash
+./converter -full
+```
 
-- Swift 6 package (tools 6.3.3, language mode 6, macOS 14+) located at `Sources/`
-- Deep media identity checks before processing; verify-before-publish output flow
-- Encoder fallback ladders for main and short video rendering
-- Loudness preservation by default; optional loudness normalization targets -12 LUFS
-- Run-scoped hidden temp files, backup-based publishing, orphaned temp cleanup
-- In-process BW64 writing via a bundled C++ bridge
-- GitHub Actions CI runs the Swift build and full test suite on every push/PR to `main`
-- 138 XCTest tests (54 unit + 84 real-media integration)
+`Output/` is both the input and the output folder. Scanning is not recursive — anything in a subfolder is ignored — and it is meant to be cleared out by hand between runs.
 
-## Wiki pages
+## Where to go next
 
-- [Commands](Commands) — all CLI actions and options
-- [Full Run Contract](Full-Run-Contract) — inputs and deliverables for `-full` and `-album`
-- [Configuration](Configuration) — `config.txt` keys and profiles
-- [Architecture](Architecture) — runtime architecture and pipelines
-- [Building and Testing](Building-and-Testing) — build, test, and dependency commands
+| Page | Use it when |
+|---|---|
+| [Recipes](Recipes) | You know what you want to produce and want the command for it |
+| [Commands](Commands) | You want the full list of actions and options |
+| [Full Run Contract](Full-Run-Contract) | You want to know exactly what `-full` and `-album` consume and produce |
+| [Configuration](Configuration) | You want to change quality targets, render settings, or profiles |
+| [Troubleshooting](Troubleshooting) | Converter refused to do something and you want to know why |
+| [Installing](Installing) | You need to set up a machine or build the binary yourself |
+
+## Things worth knowing up front
+
+- **Loudness is preserved, not adjusted.** Normal conversions never quietly remaster your audio. Loudness only changes when you explicitly ask with `-loudness` or `-master`.
+- **Existing outputs are reused, not rebuilt.** If a valid output already exists, converter verifies and skips it. Pass `--overwrite` to force a rebuild.
+- **Shorts are hard-capped at 58 seconds.** When the song is longer you also get a `_8K_Short_FullSong.mp4` with the same vertical framing and the whole song.
+- **Nothing is installed behind your back.** Missing tools produce an error telling you what to `brew install`. See [Installing](Installing) if you want opt-in auto-install.

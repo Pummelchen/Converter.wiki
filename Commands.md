@@ -71,4 +71,6 @@ Album build actions (`-flactoalbum`, `-mp3toalbum`, `-wavtoalbum`) read track or
 
 Removed flags throw explicit errors: `-mp3toshort`, `-jpegtopng`, `-pngtojpeg`, `--recursive`, `--image`, `--audio`, `--album-file`.
 
-Environment variables: `SRC_DIR`, `OUT_DIR`, `OUTPUT_DIR`, `CONFIG_FILE`, `DEBUG`, `CONVERTER_ROOT`, `CONVERTER_NAME`, `CONVERTER_AUTO_INSTALL_DEPS=0` (disable dependency auto-install).
+Environment variables: `SRC_DIR`, `OUT_DIR`, `OUTPUT_DIR`, `CONFIG_FILE`, `DEBUG`, `CONVERTER_ROOT`, `CONVERTER_NAME`, and `CONVERTER_AUTO_INSTALL_DEPS=1` to opt into dependency auto-install (off by default — see [Installing](Installing)).
+
+Batch actions fail on the first error by default; pass `--continue-on-error` to process everything possible and receive a summary of what failed.
