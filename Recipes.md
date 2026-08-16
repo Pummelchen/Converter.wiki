@@ -12,7 +12,7 @@ Task-first reference. Each recipe lists what to put in `Output/`, what to run, a
 ./converter -full
 ```
 
-**Out:** the full set — 8K/4K/3K/2K PNGs, NFT squares, sized JPGs, RF64 WAV, ALAC M4A, 320 kbps MP3, archival companions, main MP4, portrait short, and a full-song vertical when the track exceeds 58 s.
+**Out:** the full set — 8K/4K/3K/2K PNGs, NFT squares, sized JPGs, RF64 WAV, ALAC M4A, 320 kbps MP3, archival companions, main MP4, four portrait shorts (two framings, each with a full-song companion when the track exceeds 58 s), and both short framings saved as stills (`*_Short_8K.png`, `*_Short_CenterCut_8K.png`, each with `_1MB.jpg`/`_2MB.jpg`).
 
 If you already have finished artwork at exact dimensions, name it `Horizontal_8K.png` (7680×4320) and it is used as-is for the main video. Add `Vertical_8K.png` (4320×7680) to control the short's framing instead of letting converter derive it.
 

@@ -13,7 +13,7 @@ brew install ffmpeg imagemagick
 ./converter -doctor          # confirms the toolchain is usable
 ```
 
-Put **one audio file** (`.flac`, `.wav`, or `.mp3`) and **one image** (`.png`, `.jpg`, or `.jpeg`) in the `Output/` folder, then:
+Put **one audio file** (`.flac`, `.wav`, or `.mp3`) and **one landscape image** in the `Output/` folder, then:
 
 ```bash
 ./converter -full
@@ -37,4 +37,6 @@ Put **one audio file** (`.flac`, `.wav`, or `.mp3`) and **one image** (`.png`, `
 - **Loudness is preserved, not adjusted.** Normal conversions never quietly remaster your audio. Loudness only changes when you explicitly ask with `-loudness` or `-master`.
 - **Existing outputs are reused, not rebuilt.** If a valid output already exists, converter verifies and skips it. Pass `--overwrite` to force a rebuild.
 - **You get four shorts, not one.** Two framings — `_8K_Short.mp4` fits the image with black padding, `_8K_Short_CenterCut.mp4` crops the centre of the 8K master to fill the frame. Both are capped at 58 seconds and both gain a `_FullSong` companion when the song runs longer.
+- **Every generated file is named after the track.** One release keeps one prefix across images, audio and video. Your source files keep their own names.
+- **Source images are picked by orientation, not filename.** A landscape image becomes the 8K master; add a portrait image and it is used for the fitted shorts.
 - **Nothing is installed behind your back.** Missing tools produce an error telling you what to `brew install`. See [Installing](Installing) if you want opt-in auto-install.
