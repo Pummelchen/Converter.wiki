@@ -2,7 +2,7 @@
 
 A command-line tool that turns one song and one piece of artwork into a complete, verified upload set for macOS Apple Silicon.
 
-You give it an audio file and an image. It gives you back the image deliverables (8K/4K PNG, NFT squares, sized JPG exports), the audio deliverables (RF64 WAV, ALAC M4A, 320 kbps MP3, archival companions), and the video deliverables (a main MP4, a portrait short capped at 58 seconds, and a full-length vertical companion when the song runs longer than the cap).
+You give it an audio file and an image. It gives you back the image deliverables (8K/4K PNG, NFT squares, sized JPG exports), the audio deliverables (RF64 WAV, ALAC M4A, 320 kbps MP3, archival companions), and the video deliverables (a main MP4 plus four portrait shorts — two framings, each with a full-length companion when the song runs past the 58-second cap).
 
 Every output is verified before it is published. If a render comes out the wrong size, the wrong codec, silent, or drifted in loudness, converter fails rather than handing you a bad file.
 
@@ -36,5 +36,5 @@ Put **one audio file** (`.flac`, `.wav`, or `.mp3`) and **one image** (`.png`, `
 
 - **Loudness is preserved, not adjusted.** Normal conversions never quietly remaster your audio. Loudness only changes when you explicitly ask with `-loudness` or `-master`.
 - **Existing outputs are reused, not rebuilt.** If a valid output already exists, converter verifies and skips it. Pass `--overwrite` to force a rebuild.
-- **Shorts are hard-capped at 58 seconds.** When the song is longer you also get a `_8K_Short_FullSong.mp4` with the same vertical framing and the whole song.
+- **You get four shorts, not one.** Two framings — `_8K_Short.mp4` fits the image with black padding, `_8K_Short_CenterCut.mp4` crops the centre of the 8K master to fill the frame. Both are capped at 58 seconds and both gain a `_FullSong` companion when the song runs longer.
 - **Nothing is installed behind your back.** Missing tools produce an error telling you what to `brew install`. See [Installing](Installing) if you want opt-in auto-install.

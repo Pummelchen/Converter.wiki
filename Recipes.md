@@ -40,7 +40,12 @@ Each track is loudness-normalized to −12 LUFS, joined with 2-second gaps into 
 ./converter -short
 ```
 
-The image is fitted into the 4320×7680 frame as large as it goes, padded with black. Capped at 58 s, plus a full-song companion when the audio is longer.
+You get two framings, so you can pick per upload:
+
+- `_8K_Short.mp4` — the whole image fitted into the 4320×7680 frame, padded with black
+- `_8K_Short_CenterCut.mp4` — the centre of the landscape 8K master scaled up to cover the frame and cropped, filling it edge to edge with no black
+
+Both are capped at 58 s, and both gain a `_FullSong` companion when the audio runs longer — four shorts in total.
 
 **For NFT-style square artwork centered on black**, use `-nfttoshort` instead. It prefers `Vertical_8K.png`, then an existing `*_NFT8K.png`, then derives one.
 

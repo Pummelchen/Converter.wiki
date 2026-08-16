@@ -6,7 +6,7 @@ Run `./converter` with no arguments to print help. Media inputs are auto-discove
 
 | Command | Description |
 |---|---|
-| `-full`, `-run` | Full production pipeline: image deliverables, audio deliverables (WAV/M4A/MP3 + RF64/BW64 archival companions), main MP4, short MP4 |
+| `-full`, `-run` | Full production pipeline: image deliverables, audio deliverables (WAV/M4A/MP3 + RF64/BW64 archival companions), main MP4, and four portrait shorts (fitted and centre-cut, each with a `_FullSong` companion) |
 | `-album` | Album version of the full run: 2+ `.mp3`/`.wav`/`.flac` tracks (natural numeric filename order), each normalized to -12 LUFS, joined into one RF64 `album.wav`, then the full-run pipeline |
 
 Full run inputs: exactly 1 source audio (`.flac`/`.wav`/`.mp3`) plus either exactly 1 source image or direct `Horizontal_8K.png` (+ optional `Vertical_8K.png`). See [Full Run Contract](Full-Run-Contract).
@@ -15,12 +15,12 @@ Full run inputs: exactly 1 source audio (`.flac`/`.wav`/`.mp3`) plus either exac
 
 | Command | Description |
 |---|---|
-| `-short` | Exactly 1 image (`.png`/`.jpg`/`.jpeg`) + exactly 1 audio-only file supported by ffmpeg -> one ALAC `_8K_Short.mp4`, capped at 58 s, image fitted into the portrait frame as large as possible with black padding; plus one ALAC `_8K_Short_FullSong.mp4` full-length variant with the same portrait graphics when the audio is longer than 58 s |
-| `-nfttoshort` | Any single audio-only file supported by ffmpeg + image resolution that prefers `Vertical_8K.png`, then an existing `*_NFT8K.png`, then NFT artwork derived from a landscape `*_8K.png` or source image; centered with black top/bottom padding; preserves source loudness -> ALAC `_8K_Short.mp4` capped at 58 s plus ALAC `_8K_Short_FullSong.mp4` full-length variant when the audio is longer |
+| `-short` | Exactly 1 image (`.png`/`.jpg`/`.jpeg`) + exactly 1 audio-only file supported by ffmpeg -> ALAC portrait shorts capped at 58 s: `_8K_Short.mp4` fits the image with black padding, `_8K_Short_CenterCut.mp4` crops the centre of the 8K master to fill the frame; each gains a `_FullSong` full-length companion when the audio is longer |
+| `-nfttoshort` | Any single audio-only file supported by ffmpeg + image resolution that prefers `Vertical_8K.png`, then an existing `*_NFT8K.png`, then NFT artwork derived from a landscape `*_8K.png` or source image; centered with black top/bottom padding; preserves source loudness -> ALAC `_8K_Short.mp4` plus `_8K_Short_CenterCut.mp4` filling the frame from the centre of the 8K master, both capped at 58 s, each with a `_FullSong` full-length variant when the audio is longer |
 | `-m4atomp4` | Exactly 1 `*_8K.png` + exactly 1 `.m4a` -> main MP4 |
 | `-mp4toshort` | One or more `.mp4` -> `_Short.mp4` portrait clips capped at 58 s |
 
-`-mp3toshort` was renamed to `-nfttoshort`; the old flag is rejected with an actionable error. All short outputs preserve source audio loudness. The standard short clips are hard-capped at 58 seconds; when the source audio is longer, `-short`, `-nfttoshort`, and the full run additionally render a full-length `_FullSong` companion with the same portrait graphics.
+`-mp3toshort` was renamed to `-nfttoshort`; the old flag is rejected with an actionable error. All short outputs preserve source audio loudness. The standard short clips are hard-capped at 58 seconds; when the source audio is longer, `-short`, `-nfttoshort`, and the full run additionally render `_FullSong` companions with the same portrait graphics. Every short is produced in two framings — fitted (`_8K_Short`) and centre-cut (`_8K_Short_CenterCut`), the latter filling the frame from the middle of the 8K master with no black padding.
 
 ## Audio actions
 

@@ -22,7 +22,10 @@ Place these in `Output/` (or the configured `SRC_DIR`):
 - Image: 8K/4K PNG, NFT PNGs (8K/3K/2K), 3K/2K PNG, JPG exports (1MB/2MB/5MB/20MB targets)
 - Audio: internal-standard WAV (24-bit, 96 kHz, stereo RF64), ALAC M4A, 320 kbps MP3
 - Archival: `*_RF64.flac`, `*_RF64.wav`, `*_BW64.wav` (delivery-only; never reused as full-run source inputs). There is no `*_BW64.flac` — BW64 is a WAV-only container standard, so a FLAC counterpart could only ever duplicate the RF64 FLAC
-- Video: main MP4 (HEVC ladder, 7680x4320), short MP4 (H264 ladder, 4320x7680, hard-capped at 58 s, ALAC audio), and full-song short MP4 (same portrait graphics as the short MP4, full length, rendered when the source audio is longer than the short cap)
+- Video: main MP4 (HEVC ladder, 7680x4320) and four portrait shorts (H264 ladder, 4320x7680, ALAC audio):
+  - `_8K_Short.mp4` — image fitted inside the frame with black padding, hard-capped at 58 s
+  - `_8K_Short_CenterCut.mp4` — centre of the landscape 8K master scaled to cover and cropped, filling the frame with no padding
+  - `_FullSong` companions of both, rendered when the source audio is longer than the cap
 
 ## Album run (`-album`)
 

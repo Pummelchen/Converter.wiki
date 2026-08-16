@@ -34,7 +34,7 @@ Checks every tool, the ffmpeg filters and encoders the pipeline depends on, dire
 
 **`Full pipeline expects either Horizontal_8K.png for direct render or exactly one source image (.png/.jpg/.jpeg) in '…'.`**
 
-Same cause. Either leave exactly one source image, or supply finished `Horizontal_8K.png` artwork.
+Converter collapses a family it derived itself (`9_8K.png`, `9_4K.png`, `9_NFT8K.png` …) down to the most source-like member, so rerunning `-full` in its own output directory is fine. This error means it found two genuinely different images. Leave exactly one source image, or supply finished `Horizontal_8K.png` artwork.
 
 **`Short render expects exactly one audio-only file supported by ffmpeg in '…'.`**
 
@@ -68,6 +68,10 @@ The file is outside the configured QC window. Either it is genuinely far off tar
 
 `-loudness` accepts targets in that range only. Note the argument is negative: `./converter -loudness -14`.
 
+**Info: `Source already exceeds delivery QC on: … Verifying the render does not worsen these`**
+
+Not a problem. Converter preserves your source loudness, so a master that already sits outside a delivery ceiling — a loud true peak, a wide stereo image in the intro — cannot meet that ceiling without its audio being altered, which only `-master` and `-loudness` are allowed to do. Rather than fail forever or change your audio, converter rebases just the breached limits on what the source actually measures and still checks the render does not make them worse. Limits your source respects are untouched. The measurement covers exactly the stretch the render contains, so a 58-second short is judged on its first 58 seconds.
+
 **Warning: `Created peak-constrained loudness media without compression`**
 
 Not a failure. The source lacked headroom to reach the target, so converter applied the largest safe gain instead of compressing. The file is written and usable.
@@ -90,9 +94,11 @@ A lossless output did not match its source sample-for-sample within tolerance. T
 
 The 58-second cap is enforced regardless of `SHORT_MP4_CLIP_SECONDS`. Longer material belongs in the `_FullSong` companion, which converter renders automatically.
 
-**`All MP4 encoders failed for track_8K.mp4: …`** (also `All short MP4 encoders failed`, `All portrait short MP4 encoders failed`)
+**`All MP4 encoders failed for track_8K.mp4. libx264: … | h264_videotoolbox: …`**
 
-Every encoder in the ladder was tried and each one failed verification. The preceding `WARN` lines give the per-encoder reason — read those first. Run `-doctor` to confirm the encoders exist at all; on machines without VideoToolbox the software fallbacks (`libx265`, `libx264`) must be present in your ffmpeg build.
+Every rung's reason is listed, first failure first — the first one is usually the real cause. A failure that no encoder can fix (an audio QC rejection, for instance) stops the ladder immediately rather than retrying identical work.
+
+Run `-doctor` to confirm the encoders exist. Note that `h264_videotoolbox` cannot open a compression session at 4320x7680, so at the default portrait size only `libx264` can produce the shorts; VideoToolbox is useful there only for smaller profiles.
 
 ---
 
@@ -109,6 +115,10 @@ An external tool hung. Every invocation is bounded so a stuck process cannot sta
 ---
 
 ## Output behaviour
+
+**A short has black bars and you wanted it filled (or vice versa)**
+
+Both framings are always produced. `_8K_Short.mp4` fits the whole image inside the frame with black padding; `_8K_Short_CenterCut.mp4` crops the centre of the landscape 8K master to fill the frame edge to edge. Pick whichever suits the upload — and note the centre cut necessarily loses the sides of the artwork.
 
 **"Skip existing …" when you wanted a rebuild**
 
