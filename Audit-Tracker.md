@@ -2,9 +2,13 @@
 
 Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
-Updated 2026-09-13 · known-total **100** · done **23** · open **77** · blocked **0**
+Updated 2026-09-13 · known-total **100** · done **25** · open **74** · blocked **1**
 
 Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
+
+## Session handover
+
+Session 2026-09-13 was moved to another computer. Resume from `AUDIT/HANDOVER.md` on branch `audit/2026-09-13` (finish #0026, run the full suite, then continue the S1 list).
 
 ## Open S0 / S1
 
@@ -13,12 +17,9 @@ Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: STA
 | #0006 | S0 | repo | node1 (fresh clone) | Phase E: independent verification from a fresh clone on node1 | START |
 | #0005 | S1 | repo | wiki | Create and maintain the wiki audit tracker page mirroring the ledger (§9) | PROGRESS |
 | #0015 | S1 | converter/ValidationPipeline | Sources/converter/ValidationPipeline.swift:18-32,97,197-201 | Clipped-samples rebase is not sample-rate invariant (source clip measured at 96 kHz, render at its own rate) | START |
-| #0020 | S1 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:492-530,487-490 | -bass can clip the 24-bit staging WAV; nothing verifies true peak/clipping before publish | START |
-| #0021 | S1 | converter/VideoPipeline+AudioPipeline | Sources/converter/VideoPipeline.swift:159-171; AudioPipeline.swift:1070-1082 | Encoder ladders fall through on encoder-independent failures (publish, ALAC/duration/loudness verify) and the padded-MP4 ladder reports only the last rung | START |
-| #0026 | S1 | BW64Bridge | Sources/BW64Bridge/bw64_bridge.cpp:178-197 | Disk-write failures undetectable; bridge self-validates against the ds64 size it wrote | START |
-| #0027 | S1 | repo/docs | SECURITY.md:1-21 | SECURITY.md is the unedited GitHub template with fictitious versions | START |
-| #0028 | S1 | repo/docs | README.md:94; Sources/ThirdParty/libbw64 | No third-party attribution/provenance for vendored Apache-2.0 libbw64 | START |
-| #0029 | S1 | repo | LICENSE (missing) | Repository has no LICENSE file | START |
+| #0020 | S1 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:492-530,487-490 | -bass can clip the 24-bit staging WAV; nothing verifies true peak/clipping before publish | TEST |
+| #0021 | S1 | converter/VideoPipeline+AudioPipeline | Sources/converter/VideoPipeline.swift:159-171; AudioPipeline.swift:1070-1082 | Encoder ladders fall through on encoder-independent failures (publish, ALAC/duration/loudness verify) and the padded-MP4 ladder reports only the last rung | TEST |
+| #0026 | S1 | BW64Bridge | Sources/BW64Bridge/bw64_bridge.cpp:178-197 | Disk-write failures undetectable; bridge self-validates against the ds64 size it wrote | PROGRESS |
 | #0030 | S1 | repo/docs | README.md:25,59; Sources/converter/CLI.swift:461-481,664-665; CONTRIBUTING.md:59; wiki Home/Full-Run-Contract | README, CLI help, CONTRIBUTING and wiki contradict actual behaviour (source rename, audio alteration, portrait input, --keep-full-name, 58 s, auto-install wording) | START |
 | #0031 | S1 | converterTests | Sources/Tests/converterTests/IntegrationTestSupport.swift:25,133-143 | Integration workspace inherits OUTPUT_DIR/SRC_DIR/OUT_DIR/CONFIG_FILE/DEBUG from the host shell | START |
 | #0032 | S1 | converterTests | Sources/converter/PipelineCore.swift:487-505 | publishTemp restore-on-failure branch has no test | START |
@@ -31,7 +32,9 @@ Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: STA
 
 ## Blocked (owner: repository maintainer unless stated)
 
-_none_
+| id | sev | module | file:line | title | status | reason / options |
+|---|---|---|---|---|---|---|
+| #0029 | S1 | repo | LICENSE (missing) | Repository has no LICENSE file | BLOCKED | Choosing a licence is the repository owner's legal decision, not an engineering one; the audit must not pick one. Tried: confirmed no LICENSE exists anywhere in history (git log --all --diff-filter=A -- 'LICENSE*' is empty) and that the only licence text in the tree is libbw64's Apache-2.0. Options for the owner: (1) MIT or Apache-2.0 for a permissive tool (Apache-2.0 pairs naturally with the vendored libbw64 and adds an explicit patent grant); (2) GPL-3.0 if derivatives must stay open; (3) keep it proprietary — then state 'All rights reserved' in README and remove the CONTRIBUTING invitation for outside PRs, or add a contributor licence statement. Once decided: add LICENSE at the root, name it in README, and note the inbound=outbound rule in CONTRIBUTING. |
 
 ## Open S2 / S3
 
@@ -125,6 +128,8 @@ _none_
 | #0023 | S1 | Non-standard WAV source is rewritten in place; no bit-exact original survives | Full run renames its single source to 1_source.<ext> (never 1.<ext>) and writes every deliverable under the release stem `1`; convertAudioToWAV/M4A/MP3 take an explicit outputStem and refuse (requireDistinctOutput) to publish onto their own source; fullAudioPreparation(sourceAudio:releaseStem:) never modifies the source: a non-standard WAV is converted to a distinct 1.wav (the original stays), an MP3 source is copied byte-for-byte when already standard (fullRunMP3Deliverable) or encoded from the derived WAV otherwise; family grouping strips the _source marker and ranks the preserved original first so reruns resolve the same origin; a rename onto an existing 1_source.<ext> is refused with an actionable error instead of silently falling back. ensureStandardMP3Output and normalizeWAVInPlace are no longer used by the full run. | e71f9dc |
 | #0024 | S1 | -aipix/-run_pix/-pngtojpg re-ingest portrait stills and overwrite them with landscape renders | sourceImageFiles(matchingExtensions:) filters isPortraitShortStill; used by stepAIPix, stepRunPix, stepPNGToJPG. | 55aa10e |
 | #0025 | S1 | Unknown --options and stray positionals are silently accepted | CLI: a dash-prefixed argument that is not a known option and not a number is an 'Unknown option' error; positional values are accepted only by actions that read them (-bass, -loudness, -fade, -fadecut, -fadeout, -noise, -silence, -visualsubs), every other action rejects stray words with an actionable message. | 58a6826 |
+| #0027 | S1 | SECURITY.md is the unedited GitHub template with fictitious versions | SECURITY.md rewritten: supported = main + checked-in binary; GitHub private vulnerability reporting; 7/30-day expectations; scope notes. | a4203f8 |
+| #0028 | S1 | No third-party attribution/provenance for vendored Apache-2.0 libbw64 | UPSTREAM.md for libbw64 (0.10.0 == upstream latest, Apache-2.0, unmodified) and README Third-party section. | a40e56a |
 | #0048 | S2 | -master is not idempotent (re-masters its own _mastered outputs) | isMasterDerivedAudio + audioMasterCandidates (excludes _mastered and _loudness_ outputs); stepMaster uses it. | 8fac9dc |
 | #0049 | S2 | -flactoalbum concatenates the pipeline's own derived/archival FLACs | flacAlbumCandidates filters isAlbumDerivedAudio before the natural sort; buildAlbumFromFLACDirectory uses it. | 8fac9dc |
 | #0099 | S3 | Test target compiles with two warnings (bare 'Error' existential, unused 'wav' binding) | PipelineIntegrationTests.swift: ResultBox<Result<ProcessResult, any Error>>; unused `let wav` binding in testMasterCommandProducesMasteredOutputsWithinPolicy replaced by `_ =`. | 9343977 |
