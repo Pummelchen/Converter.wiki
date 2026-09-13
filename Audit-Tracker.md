@@ -2,13 +2,9 @@
 
 Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
-Updated 2026-09-13 · known-total **100** · done **25** · open **74** · blocked **1**
+Updated 2026-09-13 · known-total **100** · done **28** · open **71** · blocked **1**
 
 Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
-
-## Session handover
-
-Session 2026-09-13 was moved to another computer. Resume from `AUDIT/HANDOVER.md` on branch `audit/2026-09-13` (finish #0026, run the full suite, then continue the S1 list).
 
 ## Open S0 / S1
 
@@ -17,9 +13,6 @@ Session 2026-09-13 was moved to another computer. Resume from `AUDIT/HANDOVER.md
 | #0006 | S0 | repo | node1 (fresh clone) | Phase E: independent verification from a fresh clone on node1 | START |
 | #0005 | S1 | repo | wiki | Create and maintain the wiki audit tracker page mirroring the ledger (§9) | PROGRESS |
 | #0015 | S1 | converter/ValidationPipeline | Sources/converter/ValidationPipeline.swift:18-32,97,197-201 | Clipped-samples rebase is not sample-rate invariant (source clip measured at 96 kHz, render at its own rate) | START |
-| #0020 | S1 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:492-530,487-490 | -bass can clip the 24-bit staging WAV; nothing verifies true peak/clipping before publish | TEST |
-| #0021 | S1 | converter/VideoPipeline+AudioPipeline | Sources/converter/VideoPipeline.swift:159-171; AudioPipeline.swift:1070-1082 | Encoder ladders fall through on encoder-independent failures (publish, ALAC/duration/loudness verify) and the padded-MP4 ladder reports only the last rung | TEST |
-| #0026 | S1 | BW64Bridge | Sources/BW64Bridge/bw64_bridge.cpp:178-197 | Disk-write failures undetectable; bridge self-validates against the ds64 size it wrote | PROGRESS |
 | #0030 | S1 | repo/docs | README.md:25,59; Sources/converter/CLI.swift:461-481,664-665; CONTRIBUTING.md:59; wiki Home/Full-Run-Contract | README, CLI help, CONTRIBUTING and wiki contradict actual behaviour (source rename, audio alteration, portrait input, --keep-full-name, 58 s, auto-install wording) | START |
 | #0031 | S1 | converterTests | Sources/Tests/converterTests/IntegrationTestSupport.swift:25,133-143 | Integration workspace inherits OUTPUT_DIR/SRC_DIR/OUT_DIR/CONFIG_FILE/DEBUG from the host shell | START |
 | #0032 | S1 | converterTests | Sources/converter/PipelineCore.swift:487-505 | publishTemp restore-on-failure branch has no test | START |
@@ -124,10 +117,13 @@ _none_
 | #0017 | S1 | album.txt builds silently skip missing/invalid tracks and publish a shorter album with exit 0 | resolveAlbumFileEntries: an unresolvable or missing album.txt entry throws; with --continue-on-error it is logged, the album is built from the remaining tracks, and the run ends with a summary error naming every failed entry. The old test that asserted silent skipping (testAlbumFileSkipsMissingTracksAndKeepsListedOrder) was replaced by testAlbumFileFailsClosedOnMissingTracksUnlessContinueOnError because it encoded the defect. | 8fac9dc |
 | #0018 | S1 | -mp3clean overwrites the source MP3 in place with a lossy LAME re-encode instead of a stream copy | cleanMP3 is an ffmpeg stream copy (-map 0:a:0 -c:a copy -map_metadata -1 -map_chapters -1 -vn -sn -dn -id3v2_version 0) verified by verifyMP3File, duration match and canonical PCM sample equivalence against the source before publishing in place. Two old tests asserting verifyMP3Standard after cleaning were changed to verifyMP3File: a clean keeps the file's own bitrate/rate by design (documented contract change; help text updated under #0030). | ebfaded |
 | #0019 | S1 | ensureStandardMP3Output publishes without duration/loudness verification and re-encodes an already-standard MP3 | ensureStandardMP3Output deleted; its verified copy path lives in fullRunMP3Deliverable (#0007). | 3da33d1 |
+| #0020 | S1 | -bass can clip the 24-bit staging WAV; nothing verifies true peak/clipping before publish | verifyBassHeadroom: processed vs source clipped-sample count under a headroom-only policy; fails with an actionable message. | ed9bc61 |
+| #0021 | S1 | Encoder ladders fall through on encoder-independent failures (publish, ALAC/duration/loudness verify) and the padded-MP4 ladder reports only the last rung | Shared withEncoderLadder + encoderIndependent in VideoPipeline; used by renderVideoWithEncoderLadder and encodeDurationPaddedMP4. | 8298dd8 |
 | #0022 | S1 | normalizedFullRunSource renames only the winning family member and orphans siblings/companions, breaking reruns; silent fallback when 1.<ext> exists | Whole family renamed (siblings and _RF64/_BW64 companions) with existence check and rollback; rerun resolves 1_source.<ext>. Preflight-order sub-point split out as #0100. | 7a3f7b7 |
 | #0023 | S1 | Non-standard WAV source is rewritten in place; no bit-exact original survives | Full run renames its single source to 1_source.<ext> (never 1.<ext>) and writes every deliverable under the release stem `1`; convertAudioToWAV/M4A/MP3 take an explicit outputStem and refuse (requireDistinctOutput) to publish onto their own source; fullAudioPreparation(sourceAudio:releaseStem:) never modifies the source: a non-standard WAV is converted to a distinct 1.wav (the original stays), an MP3 source is copied byte-for-byte when already standard (fullRunMP3Deliverable) or encoded from the derived WAV otherwise; family grouping strips the _source marker and ranks the preserved original first so reruns resolve the same origin; a rename onto an existing 1_source.<ext> is refused with an actionable error instead of silently falling back. ensureStandardMP3Output and normalizeWAVInPlace are no longer used by the full run. | e71f9dc |
 | #0024 | S1 | -aipix/-run_pix/-pngtojpg re-ingest portrait stills and overwrite them with landscape renders | sourceImageFiles(matchingExtensions:) filters isPortraitShortStill; used by stepAIPix, stepRunPix, stepPNGToJPG. | 55aa10e |
 | #0025 | S1 | Unknown --options and stray positionals are silently accepted | CLI: a dash-prefixed argument that is not a known option and not a number is an 'Unknown option' error; positional values are accepted only by actions that read them (-bass, -loudness, -fade, -fadecut, -fadeout, -noise, -silence, -visualsubs), every other action rejects stray words with an actionable message. | 58a6826 |
+| #0026 | S1 | Disk-write failures undetectable; bridge self-validates against the ds64 size it wrote | requireCompleteDataChunk checks the real file size against data-chunk position + dataBytes before and after finalisation; forceBW64Container closes its stream and checks fail(); RAM-disk truncation test testBW64WriterReportsATruncatedOutput. | f2c97eb |
 | #0027 | S1 | SECURITY.md is the unedited GitHub template with fictitious versions | SECURITY.md rewritten: supported = main + checked-in binary; GitHub private vulnerability reporting; 7/30-day expectations; scope notes. | a4203f8 |
 | #0028 | S1 | No third-party attribution/provenance for vendored Apache-2.0 libbw64 | UPSTREAM.md for libbw64 (0.10.0 == upstream latest, Apache-2.0, unmodified) and README Third-party section. | a40e56a |
 | #0048 | S2 | -master is not idempotent (re-masters its own _mastered outputs) | isMasterDerivedAudio + audioMasterCandidates (excludes _mastered and _loudness_ outputs); stepMaster uses it. | 8fac9dc |
