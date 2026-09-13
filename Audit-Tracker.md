@@ -2,7 +2,7 @@
 
 Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
-Updated 2026-09-13 · known-total **100** · done **35** · open **64** · blocked **1**
+Updated 2026-09-13 · known-total **100** · done **37** · open **62** · blocked **1**
 
 Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
 
@@ -13,8 +13,6 @@ Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: STA
 | #0006 | S0 | repo | node1 (fresh clone) | Phase E: independent verification from a fresh clone on node1 | START |
 | #0005 | S1 | repo | wiki | Create and maintain the wiki audit tracker page mirroring the ledger (§9) | PROGRESS |
 | #0030 | S1 | repo/docs | README.md:25,59; Sources/converter/CLI.swift:461-481,664-665; CONTRIBUTING.md:59; wiki Home/Full-Run-Contract | README, CLI help, CONTRIBUTING and wiki contradict actual behaviour (source rename, audio alteration, portrait input, --keep-full-name, 58 s, auto-install wording) | START |
-| #0037 | S1 | converterTests | Sources/Tests/converterTests/PipelineIntegrationTests.swift:1138-1167 | loudnessPreservingQCPolicy has no direct test; 'hot' fixture is not hot | TEST |
-| #0038 | S1 | converterTests | Sources/Tests/converterTests/PipelineIntegrationTests.swift:126-146 | Orphan temp cleanup untested against a live foreign PID | TEST |
 
 ## Blocked (owner: repository maintainer unless stated)
 
@@ -126,6 +124,8 @@ _none_
 | #0034 | S1 | PipeCapture cap test never reaches the 64 MiB cap | Integration tests cross the 64 MiB capture cap on stdout and stderr (exact size, right byte, exit 0, bounded time) and pin the boundary (exactly-cap kept whole, one byte over trimmed). | 2185827 |
 | #0035 | S1 | --continue-on-error batch semantics and summary untested | Four integration tests (a valid / b garbage / c valid) for -wavtomp3 via processBatch and -loudness: with --continue-on-error a and c are produced and the summary is thrown; without it the per-file error propagates and c is never produced. | 7a94113 |
 | #0036 | S1 | -clean has no test guarding 'never deletes user files' | Unit tests pin cleanTransients() (exact surviving listing, byte-identical user files) and the -clean entry point including publish-backup recovery and orphan-temp cleanup. | 03bfa6d |
+| #0037 | S1 | loudnessPreservingQCPolicy has no direct test; 'hot' fixture is not hot | Portrait-path fixture now breaches -1 dBTP (asserted); three direct tests of loudnessPreservingQCPolicy: breached ceiling rebased to measured+0.1 with others untouched, clean source returns the input policy, limitDuration measures the leading seconds. | a715956 |
+| #0038 | S1 | Orphan temp cleanup untested against a live foreign PID | Two integration tests with a real child process cover every branch of isOrphanedConverterTempFile and processExists: own PID, parent, PID 1 (EPERM), live child (kept), exited child (swept), malformed and prefix-less names (kept). | a53673a |
 | #0048 | S2 | -master is not idempotent (re-masters its own _mastered outputs) | isMasterDerivedAudio + audioMasterCandidates (excludes _mastered and _loudness_ outputs); stepMaster uses it. | 8fac9dc |
 | #0049 | S2 | -flactoalbum concatenates the pipeline's own derived/archival FLACs | flacAlbumCandidates filters isAlbumDerivedAudio before the natural sort; buildAlbumFromFLACDirectory uses it. | 8fac9dc |
 | #0099 | S3 | Test target compiles with two warnings (bare 'Error' existential, unused 'wav' binding) | PipelineIntegrationTests.swift: ResultBox<Result<ProcessResult, any Error>>; unused `let wav` binding in testMasterCommandProducesMasteredOutputsWithinPolicy replaced by `_ =`. | 9343977 |
