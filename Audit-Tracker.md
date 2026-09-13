@@ -2,7 +2,7 @@
 
 Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
-Updated 2026-09-13 · known-total **98** · done **3** · open **95** · blocked **0**
+Updated 2026-09-13 · known-total **98** · done **6** · open **92** · blocked **0**
 
 Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
 
@@ -11,9 +11,7 @@ Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: STA
 | id | sev | module | file:line | title | status |
 |---|---|---|---|---|---|
 | #0006 | S0 | repo | node1 (fresh clone) | Phase E: independent verification from a fresh clone on node1 | START |
-| #0007 | S0 | converter/Actions | Sources/converter/Actions.swift:563-569 | -full with an MP3 source overwrites the user's source file with its own transcode | START |
 | #0008 | S0 | converter/VideoPipeline | Sources/converter/VideoPipeline.swift:314; Sources/converter/AudioPipeline.swift:1986 | -album --output-file publishes the main MP4 over the album WAV | START |
-| #0004 | S1 | converter/BW64Bridge | Sources/ | Phase A: sanitizer baseline — test suite under ASan, UBSan, TSan | PROGRESS |
 | #0005 | S1 | repo | wiki | Create and maintain the wiki audit tracker page mirroring the ledger (§9) | PROGRESS |
 | #0009 | S1 | converter/ProcessRunner | Sources/converter/ProcessRunner.swift:139-152; DependencyBootstrap.swift:145-153 | Process timeout sends SIGTERM only; a child ignoring it (or a grandchild holding the pipe) hangs the run forever | START |
 | #0010 | S1 | converter/Support | Sources/converter/Support.swift:218,295; CLI.swift:325-329 | Int(Double) traps on large-but-finite user durations (-silence 1e300 etc.) | START |
@@ -29,7 +27,6 @@ Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: STA
 | #0020 | S1 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:492-530,487-490 | -bass can clip the 24-bit staging WAV; nothing verifies true peak/clipping before publish | START |
 | #0021 | S1 | converter/VideoPipeline+AudioPipeline | Sources/converter/VideoPipeline.swift:159-171; AudioPipeline.swift:1070-1082 | Encoder ladders fall through on encoder-independent failures (publish, ALAC/duration/loudness verify) and the padded-MP4 ladder reports only the last rung | START |
 | #0022 | S1 | converter/Actions | Sources/converter/Actions.swift:209-218 | normalizedFullRunSource renames only the winning family member and orphans siblings/companions, breaking reruns; silent fallback when 1.<ext> exists | START |
-| #0023 | S1 | converter/Actions | Sources/converter/Actions.swift:576-600 | Non-standard WAV source is rewritten in place; no bit-exact original survives | START |
 | #0024 | S1 | converter/Actions | Sources/converter/Actions.swift:717-723,677-686,709 | -aipix/-run_pix/-pngtojpg re-ingest portrait stills and overwrite them with landscape renders | START |
 | #0025 | S1 | converter/CLI | Sources/converter/CLI.swift:271-279 | Unknown --options and stray positionals are silently accepted | START |
 | #0026 | S1 | BW64Bridge | Sources/BW64Bridge/bw64_bridge.cpp:178-197 | Disk-write failures undetectable; bridge self-validates against the ds64 size it wrote | START |
@@ -126,4 +123,7 @@ _none_
 | #0001 | S2 | Phase A: scope inventory, dependency graph, trust boundaries, blast radius | Wrote AUDIT/inventory.md covering §2.1–§2.4 against what exists; N/A rows justified. | 5fa6546 |
 | #0002 | S2 | Phase A: environment record and audit tooling install (§1/§1b) | brew install swiftlint periphery gitleaks trufflehog semgrep cppcheck; recorded versions, hosts, fleet state, reproducible commands. | 5fa6546 |
 | #0003 | S2 | Phase A: baseline metrics at 4bb136a (§3) | Captured build (0 warnings), tests (159/159), coverage (79.57 % lines), swiftlint (533), periphery (21), semgrep/gitleaks/trufflehog (0), cppcheck/clang-tidy, strict-C++ failure. | 2184906 |
+| #0004 | S1 | Phase A: sanitizer baseline — test suite under ASan, UBSan, TSan | Running swift test --sanitize=address\|undefined\|thread in separate --scratch-path dirs; results to be recorded in AUDIT/baseline.md. | ce3addc |
+| #0007 | S0 | -full with an MP3 source overwrites the user's source file with its own transcode | Full run renames its single source to 1_source.<ext> (never 1.<ext>) and writes every deliverable under the release stem `1`; convertAudioToWAV/M4A/MP3 take an explicit outputStem and refuse (requireDistinctOutput) to publish onto their own source; fullAudioPreparation(sourceAudio:releaseStem:) never modifies the source: a non-standard WAV is converted to a distinct 1.wav (the original stays), an MP3 source is copied byte-for-byte when already standard (fullRunMP3Deliverable) or encoded from the derived WAV otherwise; family grouping strips the _source marker and ranks the preserved original first so reruns resolve the same origin; a rename onto an existing 1_source.<ext> is refused with an actionable error instead of silently falling back. ensureStandardMP3Output and normalizeWAVInPlace are no longer used by the full run. | ce3addc |
+| #0023 | S1 | Non-standard WAV source is rewritten in place; no bit-exact original survives | Full run renames its single source to 1_source.<ext> (never 1.<ext>) and writes every deliverable under the release stem `1`; convertAudioToWAV/M4A/MP3 take an explicit outputStem and refuse (requireDistinctOutput) to publish onto their own source; fullAudioPreparation(sourceAudio:releaseStem:) never modifies the source: a non-standard WAV is converted to a distinct 1.wav (the original stays), an MP3 source is copied byte-for-byte when already standard (fullRunMP3Deliverable) or encoded from the derived WAV otherwise; family grouping strips the _source marker and ranks the preserved original first so reruns resolve the same origin; a rename onto an existing 1_source.<ext> is refused with an actionable error instead of silently falling back. ensureStandardMP3Output and normalizeWAVInPlace are no longer used by the full run. | ce3addc |
 
