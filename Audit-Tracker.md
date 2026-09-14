@@ -2,7 +2,7 @@
 
 Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
-Updated 2026-09-14 · known-total **100** · done **63** · open **37** · blocked **0**
+Updated 2026-09-14 · known-total **100** · done **66** · open **34** · blocked **0**
 
 Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
 
@@ -25,13 +25,10 @@ _none_
 | #0041 | S2 | converter/DependencyBootstrap | Sources/converter/DependencyBootstrap.swift:216-248 | Installer subprocesses have no timeout and discard diagnostics | START |
 | #0050 | S2 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:327-336,367-387,591-600 | Loudness fallback publishes any true-peak breach with a misleading 'closest-safe' label | START |
 | #0051 | S2 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:992,1170,1029,508 | Redundant padding verification, uncached ffmpeg -filters, per-file ladder resolution | START |
-| #0054 | S2 | converter/Actions | Sources/converter/Actions.swift:1254 | -mp4toshort re-ingests the pipeline's own _Short_CenterCut/_FullSong outputs | START |
 | #0055 | S2 | converter/ImagePipeline | Sources/converter/ImagePipeline.swift:329-336 | Fitted portrait still double-sharpens derived masters and user Vertical_8K.png | START |
 | #0056 | S2 | converter/VideoPipeline | Sources/converter/VideoPipeline.swift:399-404 | shortenMP4 upscales with ffmpeg's default scaler instead of the configured flags | START |
-| #0057 | S2 | converter/Actions | Sources/converter/Actions.swift:278-286; PipelineCore.swift:646 | Orientation classification ignores EXIF orientation; square images silently treated as landscape | START |
 | #0058 | S2 | repo | converter (binary); docs/KNOWN_GOOD_VERSIONS.md | Checked-in release binary has no verifiable provenance (no SHA-256, adhoc signature, no tag) | START |
 | #0059 | S2 | repo/CI | .github/workflows/ci.yml:24,27-32,39-40 | CI not reproducible: unpinned action, latest-Xcode selection, unpinned brew formulae | START |
-| #0060 | S2 | repo | album.txt; Sources/converter/AudioPipeline.swift:2063 | Personal track list committed as the production album.txt | START |
 | #0061 | S2 | BW64Bridge | Sources/BW64Bridge/bw64_bridge.cpp:125-141,161 | Bridge does not bound channels; libbw64 uint16 blockAlignment wraps to heap overflow (unreachable via config today) | START |
 | #0062 | S2 | BW64Bridge/Package | Sources/Package.swift:35-37; ThirdParty/libbw64/bw64/reader.hpp:220,225,227 | Strict C++ flags (-Wall -Wextra -Werror) fail on three benign sign-compare warnings in vendored libbw64 | START |
 | #0066 | S2 | converterTests | Sources/Tests/converterTests/PipelineIntegrationTests.swift:1627-1637,1738-1748 | Full-pipeline tests require hevc_videotoolbox; fail on hosts without HW HEVC | START |
@@ -112,6 +109,9 @@ _none_
 | #0049 | S2 | -flactoalbum concatenates the pipeline's own derived/archival FLACs | flacAlbumCandidates filters isAlbumDerivedAudio before the natural sort; buildAlbumFromFLACDirectory uses it. | 8fac9dc |
 | #0052 | S2 | Full-decode image preflight of the same master repeated ~10x per run | ProbeCache.verifyImageDecodeOnce remembers fingerprints whose full decode succeeded (failures are not remembered); preflightImageInput decodes each file version once. | fbefda6 |
 | #0053 | S2 | M:SS timecode parsing drops empty components; empty-component guard unreachable | parseFlexibleTimecode splits on ':' with omittingEmptySubsequences:false, so empty colon-separated fields reach the parseTimecodeComponent guard instead of being dropped and silently reparsed as a shorter duration. | c79f502 |
+| #0054 | S2 | -mp4toshort re-ingests the pipeline's own _Short_CenterCut/_FullSong outputs | VideoPipeline.isShortMP4Deliverable recognises every short deliverable by the embedded '_Short' marker, and stepMP4ToShort uses it so a rerun no longer re-ingests _Short_CenterCut / _Short_FullSong outputs. | 8e78584 |
+| #0057 | S2 | Orientation classification ignores EXIF orientation; square images silently treated as landscape | ImageProbe reads magick %[orientation]; displayedWidth/displayedHeight transpose orientations 5-8 and imageDimensions returns displayed geometry, so an EXIF-rotated phone JPEG is classified as portrait. Square sources are warned about and used as the landscape source. | 0a98ca1 |
+| #0060 | S2 | Personal track list committed as the production album.txt | Renames the personal album.txt to album.example.txt (documented template), git-ignores album.txt, and makes the missing-album-file error point at the template; README and docs/FORMATS.md updated. | bef61c4 |
 | #0063 | S2 | SHORT_MP4_CLIP_SECONDS validated with Double() but consumed via parseFlexibleTimecode; test sets a value validate() rejects | validate() parses SHORT_MP4_CLIP_SECONDS with parseFlexibleTimecode (the consumer), so '58', '0:58', '1:30' are accepted consistently and 0 / malformed / 1e300 are rejected naming the key; the short-duration test loads '0:30' through ProjectConfig.load. | 17816b6 |
 | #0064 | S2 | Scheduler-limit test can pass vacuously | testSchedulerRespectsResourceClassLimits saturates each class with 16 jobs and asserts peak == min(class cap, total); a mixed phase keeps the global bound; a control run through a ConverterTool pinned to a wide SchedulerProfile (4/4/4/4) proves the counter observes overlap. ConverterTool.init gains an optional schedulerProfile parameter. | 588bb0b |
 | #0065 | S2 | AsyncSemaphore tests rely on sleeps for ordering and hang instead of failing on a leaked permit | The three pre-existing AsyncSemaphore tests stop ordering events with 80 ms Task.sleep calls and observe the queue through waiterCount (spin-wait via waitUntil); every await a lost permit could block runs under the 1 s expectCompletion bound. | 7508e7a |
