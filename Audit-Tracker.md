@@ -1,6 +1,6 @@
 # Audit Tracker
 
-Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
+Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `main` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
 Updated 2026-09-14 · known-total **100** · done **100** · open **0** · blocked **0**
 
