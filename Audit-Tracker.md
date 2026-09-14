@@ -2,7 +2,7 @@
 
 Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
-Updated 2026-09-14 · known-total **100** · done **69** · open **31** · blocked **0**
+Updated 2026-09-14 · known-total **100** · done **71** · open **29** · blocked **0**
 
 Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
 
@@ -21,7 +21,6 @@ _none_
 
 | id | sev | module | file:line | title | status |
 |---|---|---|---|---|---|
-| #0040 | S2 | converter/ProcessRunner | Sources/converter/ProcessRunner.swift:145; Actions.swift:615-619 | Cancellation does not terminate sibling external processes after a fan-out failure | START |
 | #0050 | S2 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:327-336,367-387,591-600 | Loudness fallback publishes any true-peak breach with a misleading 'closest-safe' label | START |
 | #0051 | S2 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:992,1170,1029,508 | Redundant padding verification, uncached ffmpeg -filters, per-file ladder resolution | START |
 | #0058 | S2 | repo | converter (binary); docs/KNOWN_GOOD_VERSIONS.md | Checked-in release binary has no verifiable provenance (no SHA-256, adhoc signature, no tag) | START |
@@ -39,7 +38,6 @@ _none_
 | #0077 | S3 | converter/DependencyBootstrap | Sources/converter/DependencyBootstrap.swift:77-82 | Post-install failure message lists nothing when a tool is present but non-functional | START |
 | #0080 | S3 | converter/PipelineCore | Sources/converter/PipelineCore.swift:323-344,271 | Orphan-temp detection keys on local PID only; synced directories across hosts | START |
 | #0086 | S3 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:1378,1694-1706 | Magic bytes-per-sample and missing free-space check on the BW64 path | START |
-| #0087 | S3 | converter/CLI | Sources/converter/CLI.swift:231-260 | CLI inconsistencies: --seed 0, unbounded --sharpness, repeated action flags, option values beginning with -- | START |
 | #0088 | S3 | converter/Config+VideoPipeline | Sources/converter/VideoPipeline.swift:230,240,244; Config.swift:393,397 | Config colour/scale-filter values spliced into the filter graph with only non-empty validation | START |
 | #0089 | S3 | converter/VideoPipeline | Sources/converter/VideoPipeline.swift:334,386,467 | ALAC M4A decoded and re-encoded for every video although stream copy is bit-transparent | START |
 | #0090 | S3 | BW64Bridge | Sources/BW64Bridge/include/bw64_bridge.h:14-22 | Easily swappable C ABI parameters (swapped paths would truncate the input) | START |
@@ -96,6 +94,7 @@ _none_
 | #0037 | S1 | loudnessPreservingQCPolicy has no direct test; 'hot' fixture is not hot | Portrait-path fixture now breaches -1 dBTP (asserted); three direct tests of loudnessPreservingQCPolicy: breached ceiling rebased to measured+0.1 with others untouched, clean source returns the input policy, limitDuration measures the leading seconds. | a715956 |
 | #0038 | S1 | Orphan temp cleanup untested against a live foreign PID | Two integration tests with a real child process cover every branch of isOrphanedConverterTempFile and processExists: own PID, parent, PID 1 (EPERM), live child (kept), exited child (swept), malformed and prefix-less names (kept). | a53673a |
 | #0039 | S2 | AsyncSemaphore grants permits to already-cancelled tasks | AsyncSemaphore.wait() calls Task.checkCancellation() before the fast path and withPermit checks again after wait(), returning the permit when cancellation landed in between; two cancellation tests plus an expectCompletion(within:) helper that fails instead of hanging on a leaked permit. | 15fbfbb |
+| #0040 | S2 | Cancellation does not terminate sibling external processes after a fan-out failure | ProcessRunner keeps a registry of live children and terminateActiveProcesses(); the image/audio/video permit helpers run their operation under withTaskCancellationHandler and terminate the runner's children on cancel, so a failed fan-out no longer waits for sibling ffmpeg/magick jobs. run() also reports CancellationError. | 56c20e8 |
 | #0041 | S2 | Installer subprocesses have no timeout and discard diagnostics | DependencyBootstrapper.runSilent is internal, captures bounded stderr, sets stdin to /dev/null and escalates SIGTERM->SIGKILL after a timeout; Homebrew installs set HOMEBREW_NO_AUTO_UPDATE=1 and the installer download is bounded. The installer runner lives in DependencyInstaller.swift. | a0649e9 |
 | #0042 | S2 | Child stdin inherited from the terminal | ProcessRunner.run and DependencyBootstrapper.isFunctionalTool set process.standardInput = FileHandle.nullDevice; FakeToolDirectory shadows tools with shell stubs, and two tests prove a `read` returns at once and stdin-reading probes pass within seconds. | 2ed4463 |
 | #0043 | S2 | containsChunk is a 64 KiB substring scan, not a RIFF chunk walk | New RIFFChunkWalker (bounds/overflow-checked walk from offset 12, ds64 required first for RF64/BW64 and validated, 0xFFFFFFFF resolved through ds64, chunk past EOF / placeholder in RIFF / trailing bytes are errors); containsChunk answers via the walk, so bext/ds64 text inside LIST/INFO or bext no longer counts and a bext beyond 64 KiB is found. WAVFixture byte builder; 8 tests incl. header/PCM boundary pins. | 9bc41f4 |
@@ -125,6 +124,7 @@ _none_
 | #0083 | S3 | Noise seed is Int.random; reruns not reproducible | crc32(for:) is split into crc32Value(for:) -> UInt32 plus the hex wrapper; noiseSeed(for:segment:) XORs that CRC with a per-position salt (NoiseSegment.leading/.trailing) and the two segment builders take the seed explicitly. verifyNoisePadding starts with verifyNoisePaddedProgrammeAudible, which probes the span between the two transition silences and rejects max_volume <= -70 dBFS. Two integration tests. | ee37ce5 |
 | #0084 | S3 | Derived-media predicates use the first _silence_/_noise_ occurrence | isSilenceDerivedMedia and isNoiseDerivedMedia share isPaddingDerivedMedia(_:marker:), which locates the LAST _silence_/_noise_ marker in the stem (range(of:options:.backwards)) and requires the bare "<seconds>s" token after it. One unit test covers the predicates and the -silence/-noise candidate lists. | 724d350 |
 | #0085 | S3 | Track-number parse uses Unicode isNumber and can overflow | sortAlbumAudioTracks' leadingTrackNumber collects the stem prefix with `isASCII && isWholeNumber` instead of `isNumber`, and a prefix longer than maxAlbumTrackNumberDigits (9) is not a track number. One unit test drives sortAlbumAudioTracks with '3½ x', '07 v', '10 y', '2 z', a 25-digit prefix and an Arabic-Indic digit. | 6a674bc |
+| #0087 | S3 | CLI inconsistencies: --seed 0, unbounded --sharpness, repeated action flags, option values beginning with -- | --seed rejects 0; --sharpness is bounded by the new ProjectConfig.maximumAIPixSharpness (also enforced for IMAGE_AIPIX_SHARPNESS); a select() helper rejects a second different action flag; requireValue refuses option-like values. | ee8d65d |
 | #0091 | S3 | Stale .converter_bw64_writer ignore entry | #0091 removes the dead .converter_bw64_writer ignore entry. #0092 documents -doctor, -clean, -matrix, -list and -help in a new docs/FORMATS.md maintenance table and notes the -fadeflac alias for -fade. | 557dbe0 |
 | #0092 | S3 | Maintenance commands and -fadeflac alias missing from FORMATS.md | #0091 removes the dead .converter_bw64_writer ignore entry. #0092 documents -doctor, -clean, -matrix, -list and -help in a new docs/FORMATS.md maintenance table and notes the -fadeflac alias for -fade. | 557dbe0 |
 | #0099 | S3 | Test target compiles with two warnings (bare 'Error' existential, unused 'wav' binding) | PipelineIntegrationTests.swift: ResultBox<Result<ProcessResult, any Error>>; unused `let wav` binding in testMasterCommandProducesMasteredOutputsWithinPolicy replaced by `_ =`. | 9343977 |
