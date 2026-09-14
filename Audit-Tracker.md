@@ -2,7 +2,7 @@
 
 Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
-Updated 2026-09-14 · known-total **100** · done **77** · open **23** · blocked **0**
+Updated 2026-09-14 · known-total **100** · done **78** · open **22** · blocked **0**
 
 Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
 
@@ -35,7 +35,6 @@ _none_
 | #0074 | S2 | converter (dead code) | Sources/converter/Actions.swift:114; ImagePipeline.swift:26-27; ProcessRunner.swift:78; ValidationPipeline.swift:857; Tests/IntegrationTestSupport.swift:32 | periphery-flagged unused declarations (6 unused, 15 assign-only) — prove reachability, then remove or retain with reason | START |
 | #0075 | S2 | converter (dead code) | Sources/converter/PipelineCore.swift:347,357-362; Actions.swift:105-110,794-808; BW64Bridge/bw64_bridge.cpp:95; LosslessAudioPipeline.swift:9,30,173-174; AudioPipeline.swift:160-162,264,1955 | Dead branches, tautological guards, dead parameters, redundant discards | START |
 | #0086 | S3 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:1378,1694-1706 | Magic bytes-per-sample and missing free-space check on the BW64 path | START |
-| #0089 | S3 | converter/VideoPipeline | Sources/converter/VideoPipeline.swift:334,386,467 | ALAC M4A decoded and re-encoded for every video although stream copy is bit-transparent | START |
 | #0093 | S3 | converterTests | Sources/Tests/converterTests/PipelineIntegrationTests.swift:30-50 | 10 s wall-clock budget on a 40 000-iteration shell loop | START |
 | #0094 | S3 | converterTests | Sources/Tests/converterTests/converterTests.swift:189-230,1297-1309 | Help-text tests couple to prose sentences | START |
 | #0095 | S3 | converterTests | Sources/Tests/converterTests/PipelineIntegrationTests.swift:613-619 | Progress-event count pinned to implementation | START |
@@ -123,6 +122,7 @@ _none_
 | #0085 | S3 | Track-number parse uses Unicode isNumber and can overflow | sortAlbumAudioTracks' leadingTrackNumber collects the stem prefix with `isASCII && isWholeNumber` instead of `isNumber`, and a prefix longer than maxAlbumTrackNumberDigits (9) is not a track number. One unit test drives sortAlbumAudioTracks with '3½ x', '07 v', '10 y', '2 z', a 25-digit prefix and an Arabic-Indic digit. | 6a674bc |
 | #0087 | S3 | CLI inconsistencies: --seed 0, unbounded --sharpness, repeated action flags, option values beginning with -- | --seed rejects 0; --sharpness is bounded by the new ProjectConfig.maximumAIPixSharpness (also enforced for IMAGE_AIPIX_SHARPNESS); a select() helper rejects a second different action flag; requireValue refuses option-like values. | ee8d65d |
 | #0088 | S3 | Config colour/scale-filter values spliced into the filter graph with only non-empty validation | VIDEO_MP4_SCALE_FILTER and VIDEO_COLOR_RANGE are validated against allow-lists and the three VIDEO_COLOR_* tokens against a letters/digits/underscore charset, so a config value cannot splice another filter into the graph. | 720de01 |
+| #0089 | S3 | ALAC M4A decoded and re-encoded for every video although stream copy is bit-transparent | VideoEncodeSpec.audioStreamCopy makes mp4RenderTail emit -c:a copy; canStreamCopyAudioIntoVideo matches ALAC + project sample format + raw bit depth + rate + channels, and the three render paths skip the internal WAV decode/re-encode when it holds. | a721ba6 |
 | #0090 | S3 | Easily swappable C ABI parameters (swapped paths would truncate the input) | The C ABI interleaves the numeric options between the two path parameters so a swap no longer compiles, and requireOptions canonicalises both paths and refuses equal input/output. Swift caller and header updated. | 0af4a09 |
 | #0091 | S3 | Stale .converter_bw64_writer ignore entry | #0091 removes the dead .converter_bw64_writer ignore entry. #0092 documents -doctor, -clean, -matrix, -list and -help in a new docs/FORMATS.md maintenance table and notes the -fadeflac alias for -fade. | 557dbe0 |
 | #0092 | S3 | Maintenance commands and -fadeflac alias missing from FORMATS.md | #0091 removes the dead .converter_bw64_writer ignore entry. #0092 documents -doctor, -clean, -matrix, -list and -help in a new docs/FORMATS.md maintenance table and notes the -fadeflac alias for -fade. | 557dbe0 |
