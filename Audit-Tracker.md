@@ -2,7 +2,7 @@
 
 Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
-Updated 2026-09-14 · known-total **100** · done **71** · open **29** · blocked **0**
+Updated 2026-09-14 · known-total **100** · done **73** · open **27** · blocked **0**
 
 Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
 
@@ -21,7 +21,6 @@ _none_
 
 | id | sev | module | file:line | title | status |
 |---|---|---|---|---|---|
-| #0050 | S2 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:327-336,367-387,591-600 | Loudness fallback publishes any true-peak breach with a misleading 'closest-safe' label | START |
 | #0051 | S2 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:992,1170,1029,508 | Redundant padding verification, uncached ffmpeg -filters, per-file ladder resolution | START |
 | #0058 | S2 | repo | converter (binary); docs/KNOWN_GOOD_VERSIONS.md | Checked-in release binary has no verifiable provenance (no SHA-256, adhoc signature, no tag) | START |
 | #0059 | S2 | repo/CI | .github/workflows/ci.yml:24,27-32,39-40 | CI not reproducible: unpinned action, latest-Xcode selection, unpinned brew formulae | START |
@@ -35,7 +34,6 @@ _none_
 | #0073 | S2 | converter (lint) | AUDIT/baseline/swiftlint-by-rule-4bb136a.txt | swiftlint baseline 533 (56 error-level): fix the actionable rules; structural rules deferred with rationale | START |
 | #0074 | S2 | converter (dead code) | Sources/converter/Actions.swift:114; ImagePipeline.swift:26-27; ProcessRunner.swift:78; ValidationPipeline.swift:857; Tests/IntegrationTestSupport.swift:32 | periphery-flagged unused declarations (6 unused, 15 assign-only) — prove reachability, then remove or retain with reason | START |
 | #0075 | S2 | converter (dead code) | Sources/converter/PipelineCore.swift:347,357-362; Actions.swift:105-110,794-808; BW64Bridge/bw64_bridge.cpp:95; LosslessAudioPipeline.swift:9,30,173-174; AudioPipeline.swift:160-162,264,1955 | Dead branches, tautological guards, dead parameters, redundant discards | START |
-| #0077 | S3 | converter/DependencyBootstrap | Sources/converter/DependencyBootstrap.swift:77-82 | Post-install failure message lists nothing when a tool is present but non-functional | START |
 | #0080 | S3 | converter/PipelineCore | Sources/converter/PipelineCore.swift:323-344,271 | Orphan-temp detection keys on local PID only; synced directories across hosts | START |
 | #0086 | S3 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:1378,1694-1706 | Magic bytes-per-sample and missing free-space check on the BW64 path | START |
 | #0088 | S3 | converter/Config+VideoPipeline | Sources/converter/VideoPipeline.swift:230,240,244; Config.swift:393,397 | Config colour/scale-filter values spliced into the filter graph with only non-empty validation | START |
@@ -104,6 +102,7 @@ _none_
 | #0047 | S2 | Source clip re-rendered and re-analysed for every short variant | AudioSegmentQCCacheKey (fingerprint, limit ms, sampleRate, decode kind, policy) + ProbeCache.cachedAudioSegmentQCResult; renderDomainQCResult and the comparison clip compute once per key, so the four short variants of a song decode the segment once. CommandInvocationLog test helper counts real ffmpeg invocations. | c238583 |
 | #0048 | S2 | -master is not idempotent (re-masters its own _mastered outputs) | isMasterDerivedAudio + audioMasterCandidates (excludes _mastered and _loudness_ outputs); stepMaster uses it. | 8fac9dc |
 | #0049 | S2 | -flactoalbum concatenates the pipeline's own derived/archival FLACs | flacAlbumCandidates filters isAlbumDerivedAudio before the natural sort; buildAlbumFromFLACDirectory uses it. | 8fac9dc |
+| #0050 | S2 | Loudness fallback publishes any true-peak breach with a misleading 'closest-safe' label | A fallback may excuse a true-peak issue only when truePeak <= sourcePeak + appliedGain + 0.3 dB (MP3) / 0.1 dB (lossless); loudnessFallbackReason(result:) derives the warning label from the issue set, and both the loudness and album paths use it. | 8828888 |
 | #0052 | S2 | Full-decode image preflight of the same master repeated ~10x per run | ProbeCache.verifyImageDecodeOnce remembers fingerprints whose full decode succeeded (failures are not remembered); preflightImageInput decodes each file version once. | fbefda6 |
 | #0053 | S2 | M:SS timecode parsing drops empty components; empty-component guard unreachable | parseFlexibleTimecode splits on ':' with omittingEmptySubsequences:false, so empty colon-separated fields reach the parseTimecodeComponent guard instead of being dropped and silently reparsed as a shorter duration. | c79f502 |
 | #0054 | S2 | -mp4toshort re-ingests the pipeline's own _Short_CenterCut/_FullSong outputs | VideoPipeline.isShortMP4Deliverable recognises every short deliverable by the embedded '_Short' marker, and stepMP4ToShort uses it so a rerun no longer re-ingests _Short_CenterCut / _Short_FullSong outputs. | 8e78584 |
@@ -117,6 +116,7 @@ _none_
 | #0070 | S2 | LoudnormArgument clamping untested at the exact bounds | LoudnormArgument clamps tested at the exact bounds (-70, -5, -9, 0, 1, 50), rounding edges, '-0.00', a -120..120 sweep and non-finite inputs. | e33815c |
 | #0071 | S2 | Config validation gaps (ranges, empty strings, zero byte targets, CRC chunk bound, negative message) and only 3 keys tested | requireRange/requireNumericRange/requireProjectStandard helpers; rules for WAV_WRITE_BEXT, FLAC_COMPRESSION_LEVEL, PNG levels, JPEG byte targets, filter/sampling non-empty, CRF 0-51, VT quality 1-100, CRC_CHUNK_BYTES <= 64 MiB; composite standard messages split per key; parseInt says non-negative. Table-driven test of 96 invalid values, boundary acceptance test, repository config.txt loads warning-free. | 87c940b |
 | #0076 | S3 | cancelledBeforeSuspension can retain a marker for an already-resumed waiter | wait() records its id in an `arming` set until enqueue() runs; cancelWaiter() only leaves a cancelledBeforeSuspension marker for an armed id, so a cancel after signal() resumed the waiter is a no-op. Adds test-visible waiterCount / pendingCancellationCount, a waitUntil spin helper and a 500-iteration signal-vs-cancel race test. The actor moves to Sources/converter/AsyncSemaphore.swift (Support.swift crossed swiftlint's 400-line file limit). | 24e52d7 |
+| #0077 | S3 | Post-install failure message lists nothing when a tool is present but non-functional | DependencyBootstrapper.unusableToolDescriptions probes each tool with isUsableTool and reports 'not found' versus 'installed but fails its -version probe', so the post-install error always names the offending commands. | 2c71af1 |
 | #0078 | S3 | ensureWritableDirectory accepts a regular file at OUT_DIR | #0078 ensureWritableDirectory rejects a regular file at the directory path with 'Not a directory' instead of letting isWritableFile accept it. #0079 ProcessResult carries terminationSignal and ProcessRunner.failureDetail names a signal death ('killed by signal N (SIGNAME)') instead of reporting the raw number as an exit code. | 9a721d9 |
 | #0079 | S3 | Signal deaths reported as ordinary exit codes | #0078 ensureWritableDirectory rejects a regular file at the directory path with 'Not a directory' instead of letting isWritableFile accept it. #0079 ProcessResult carries terminationSignal and ProcessRunner.failureDetail names a signal death ('killed by signal N (SIGNAME)') instead of reporting the raw number as an exit code. | 9a721d9 |
 | #0081 | S3 | LUFS rebase widens the tolerance symmetrically | AudioQCPolicy gains minimumLUFSOverride/maximumLUFSOverride; loudnessPreservingQCPolicy moves only the breached LUFS bound (measured -/+ 0.1) and QC issue text names the real window. | bccf942 |
