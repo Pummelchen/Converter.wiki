@@ -2,7 +2,7 @@
 
 Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
-Updated 2026-09-14 · known-total **100** · done **97** · open **3** · blocked **0**
+Updated 2026-09-14 · known-total **100** · done **99** · open **1** · blocked **0**
 
 Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
 
@@ -11,7 +11,6 @@ Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: STA
 | id | sev | module | file:line | title | status |
 |---|---|---|---|---|---|
 | #0006 | S0 | repo | node1 (fresh clone) | Phase E: independent verification from a fresh clone on node1 | START |
-| #0030 | S1 | repo/docs | README.md:25,59; Sources/converter/CLI.swift:461-481,664-665; CONTRIBUTING.md:59; wiki Home/Full-Run-Contract | README, CLI help, CONTRIBUTING and wiki contradict actual behaviour (source rename, audio alteration, portrait input, --keep-full-name, 58 s, auto-install wording) | START |
 
 ## Blocked (owner: repository maintainer unless stated)
 
@@ -19,9 +18,7 @@ _none_
 
 ## Open S2 / S3
 
-| id | sev | module | file:line | title | status |
-|---|---|---|---|---|---|
-| #0051 | S2 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:992,1170,1029,508 | Redundant padding verification, uncached ffmpeg -filters, per-file ladder resolution | START |
+_none_
 
 ## Deferred
 
@@ -59,6 +56,7 @@ _none_
 | #0027 | S1 | SECURITY.md is the unedited GitHub template with fictitious versions | SECURITY.md rewritten: supported = main + checked-in binary; GitHub private vulnerability reporting; 7/30-day expectations; scope notes. | a4203f8 |
 | #0028 | S1 | No third-party attribution/provenance for vendored Apache-2.0 libbw64 | UPSTREAM.md for libbw64 (0.10.0 == upstream latest, Apache-2.0, unmodified) and README Third-party section. | a40e56a |
 | #0029 | S1 | Repository has no LICENSE file | Owner chose MIT. The LICENSE file (MIT, Copyright (c) 2026 André Borchert) and the README License section arrive via the origin/main merge 4bd292e; CONTRIBUTING gains the inbound=outbound rule and the vendored-code note in this commit. No engineering decision was made by the audit. | 420315e |
+| #0030 | S1 | README, CLI help, CONTRIBUTING and wiki contradict actual behaviour (source rename, audio alteration, portrait input, --keep-full-name, 58 s, auto-install wording) | README, CLI help, CONTRIBUTING, docs/FORMATS.md and docs/KNOWN_GOOD_VERSIONS.md now describe the source rename, the loudness-changing actions, the min(SHORT_MP4_CLIP_SECONDS, 58) cap, the album.txt error semantics and the opt-in auto-install; the wiki pages received the same corrections in a separate commit. | 13aeb25 |
 | #0031 | S1 | Integration workspace inherits OUTPUT_DIR/SRC_DIR/OUT_DIR/CONFIG_FILE/DEBUG from the host shell | Test helpers strip OUTPUT_DIR/SRC_DIR/OUT_DIR/CONFIG_FILE/DEBUG and all ProjectConfig.supportedKeys from the inherited environment; IntegrationWorkspace.makeTool always passes --output-dir and --config; IntegrationWorkspace(inheritedEnvironment:) lets tests inject a poisoned environment. Matrix test uses the sanitised environment too. | d047f82 |
 | #0032 | S1 | publishTemp restore-on-failure branch has no test | Two unit tests: temp removed after makeTemp (backup made, second move fails) restores the previous version, leaves no backup, rethrows the original error, unregisters the temp; immutable destination (first rename fails) leaves destination and temp intact. Restore-fails branch documented as unreachable without a hook. | f4d018d |
 | #0033 | S1 | requireDirectChild never tested with .., symlinks, absolute paths | Three unit tests cover requireDirectChild via resolveOutputPath and resolveExplicitPath: relative escapes, subfolders, symlinked subfolder escaping OUT_DIR, absolute paths inside/outside, OUT_DIR itself a symlink (both spellings accepted). No containment hole found. | 1682212 |
@@ -79,6 +77,7 @@ _none_
 | #0048 | S2 | -master is not idempotent (re-masters its own _mastered outputs) | isMasterDerivedAudio + audioMasterCandidates (excludes _mastered and _loudness_ outputs); stepMaster uses it. | 8fac9dc |
 | #0049 | S2 | -flactoalbum concatenates the pipeline's own derived/archival FLACs | flacAlbumCandidates filters isAlbumDerivedAudio before the natural sort; buildAlbumFromFLACDirectory uses it. | 8fac9dc |
 | #0050 | S2 | Loudness fallback publishes any true-peak breach with a misleading 'closest-safe' label | A fallback may excuse a true-peak issue only when truePeak <= sourcePeak + appliedGain + 0.3 dB (MP3) / 0.1 dB (lossless); loudnessFallbackReason(result:) derives the warning label from the issue set, and both the loudness and album paths use it. | 8828888 |
+| #0051 | S2 | Redundant padding verification, uncached ffmpeg -filters, per-file ladder resolution | Removes the duplicated padding verification from the noise staging WAV, caches the ffmpeg filter set and the resolved encoder ladders per run, and adds a recording-tool helper plus two counting tests. | 637c890 |
 | #0052 | S2 | Full-decode image preflight of the same master repeated ~10x per run | ProbeCache.verifyImageDecodeOnce remembers fingerprints whose full decode succeeded (failures are not remembered); preflightImageInput decodes each file version once. | fbefda6 |
 | #0053 | S2 | M:SS timecode parsing drops empty components; empty-component guard unreachable | parseFlexibleTimecode splits on ':' with omittingEmptySubsequences:false, so empty colon-separated fields reach the parseTimecodeComponent guard instead of being dropped and silently reparsed as a shorter duration. | c79f502 |
 | #0054 | S2 | -mp4toshort re-ingests the pipeline's own _Short_CenterCut/_FullSong outputs | VideoPipeline.isShortMP4Deliverable recognises every short deliverable by the embedded '_Short' marker, and stepMP4ToShort uses it so a rerun no longer re-ingests _Short_CenterCut / _Short_FullSong outputs. | 8e78584 |
