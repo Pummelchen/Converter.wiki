@@ -34,9 +34,9 @@ Put **one audio file** (`.flac`, `.wav`, or `.mp3`) and **one landscape image** 
 
 ## Things worth knowing up front
 
-- **Loudness is preserved, not adjusted.** Normal conversions never quietly remaster your audio. Loudness only changes when you explicitly ask with `-loudness` or `-master`.
+- **Loudness is preserved, not adjusted.** Normal conversions never quietly remaster your audio. Loudness only changes when you explicitly ask with `-loudness`, `-master` or `-album` (per-track normalization); the processing actions (`-bass`, `-fade`, `-fadecut`, `-fadeout`, `-fadewav`, `-noise`, `-silence`, `-mp3clean`) change the audio only in the way their name says.
 - **Existing outputs are reused, not rebuilt.** If a valid output already exists, converter verifies and skips it. Pass `--overwrite` to force a rebuild.
-- **You get four shorts, not one.** Two framings — `_8K_Short.mp4` fits the image with black padding, `_8K_Short_CenterCut.mp4` crops the centre of the 8K master to fill the frame. Both are capped at 58 seconds and both gain a `_FullSong` companion when the song runs longer.
-- **Every generated file is named after the track.** One release keeps one prefix across images, audio and video. Your source files keep their own names.
+- **You get four shorts, not one.** Two framings — `_8K_Short.mp4` fits the image with black padding, `_8K_Short_CenterCut.mp4` crops the centre of the 8K master to fill the frame. Both are capped at `min(SHORT_MP4_CLIP_SECONDS, 58)` seconds and both gain a `_FullSong` companion when the song runs longer.
+- **One release, one prefix.** Every generated file carries the release name: the full run renames its single source audio to `1_source.<ext>` (moving its `*_RF64`/`*_BW64` companions with it), names every deliverable `1.*`, and leaves the untouched original beside them as `1_source.<ext>`. Batch actions name each output after its own source file instead.
 - **Source images are picked by orientation, not filename.** A landscape image becomes the 8K master; add a portrait image and it is used for the fitted shorts.
 - **Nothing is installed behind your back.** Missing tools produce an error telling you what to `brew install`. See [Installing](Installing) if you want opt-in auto-install.

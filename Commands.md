@@ -20,7 +20,7 @@ Full run inputs: exactly 1 source audio (`.flac`/`.wav`/`.mp3`) plus either exac
 | `-m4atomp4` | Exactly 1 `*_8K.png` + exactly 1 `.m4a` -> main MP4 |
 | `-mp4toshort` | One or more `.mp4` -> `_Short.mp4` portrait clips capped at 58 s |
 
-`-mp3toshort` was renamed to `-nfttoshort`; the old flag is rejected with an actionable error. All short outputs preserve source audio loudness. The standard short clips are hard-capped at 58 seconds; when the source audio is longer, `-short`, `-nfttoshort`, and the full run additionally render `_FullSong` companions with the same portrait graphics. Every short is produced in two framings — fitted (`_8K_Short`) and centre-cut (`_8K_Short_CenterCut`), the latter filling the frame from the middle of the 8K master with no black padding.
+`-mp3toshort` was renamed to `-nfttoshort`; the old flag is rejected with an actionable error. All short outputs preserve source audio loudness. The standard short clips are capped at `min(SHORT_MP4_CLIP_SECONDS, 58)` seconds; when the source audio is longer, `-short`, `-nfttoshort`, and the full run additionally render `_FullSong` companions with the same portrait graphics. Every short is produced in two framings — fitted (`_8K_Short`) and centre-cut (`_8K_Short_CenterCut`), the latter filling the frame from the middle of the 8K master with no black padding.
 
 ## Audio actions
 

@@ -28,7 +28,7 @@ If you already have finished artwork at exact dimensions, name it `Horizontal_8K
 
 Each track is loudness-normalized to −12 LUFS, joined with 2-second gaps into one RF64 `album.wav`, then run through the full pipeline.
 
-**Want the tracks joined in a specific order, without normalization?** List them in `album.txt` in the project root and use `-wavtoalbum` or `-mp3toalbum`. Lines starting with `#` are comments; missing tracks are skipped with a warning.
+**Want the tracks joined in a specific order, without normalization?** List them in `album.txt` in the project root and use `-wavtoalbum` or `-mp3toalbum`. Lines starting with `#` are comments. A listed track that cannot be used is an error — the build fails instead of publishing a shorter album; with `--continue-on-error` the usable tracks are still joined and the failures are reported in the summary.
 
 ---
 
@@ -45,7 +45,7 @@ You get two framings, so you can pick per upload:
 - `_8K_Short.mp4` — the whole image fitted into the 4320×7680 frame, padded with black
 - `_8K_Short_CenterCut.mp4` — the centre of the landscape 8K master scaled up to cover the frame and cropped, filling it edge to edge with no black
 
-Both are capped at 58 s, and both gain a `_FullSong` companion when the audio runs longer — four shorts in total.
+Both are capped at `min(SHORT_MP4_CLIP_SECONDS, 58)` s, and both gain a `_FullSong` companion when the audio runs longer — four shorts in total.
 
 **For NFT-style square artwork centered on black**, use `-nfttoshort` instead. It prefers `Vertical_8K.png`, then an existing `*_NFT8K.png`, then derives one.
 

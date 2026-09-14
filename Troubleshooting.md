@@ -70,7 +70,7 @@ The file is outside the configured QC window. Either it is genuinely far off tar
 
 **Info: `Source already exceeds delivery QC on: … Verifying the render does not worsen these`**
 
-Not a problem. Converter preserves your source loudness, so a master that already sits outside a delivery ceiling — a loud true peak, a wide stereo image in the intro — cannot meet that ceiling without its audio being altered, which only `-master` and `-loudness` are allowed to do. Rather than fail forever or change your audio, converter rebases just the breached limits on what the source actually measures and still checks the render does not make them worse. Limits your source respects are untouched. The measurement covers exactly the stretch the render contains, so a 58-second short is judged on its first 58 seconds.
+Not a problem. Converter preserves your source loudness, so a master that already sits outside a delivery ceiling — a loud true peak, a wide stereo image in the intro — cannot meet that ceiling without its audio being altered, which only `-loudness`, `-master` and `-album` (loudness) are allowed to do; the processing actions change audio only in the way their name says. Rather than fail forever or change your audio, converter rebases just the breached limits on what the source actually measures and still checks the render does not make them worse. Limits your source respects are untouched. The measurement covers exactly the stretch the render contains, so a 58-second short is judged on its first 58 seconds.
 
 **Warning: `Created peak-constrained loudness media without compression`**
 

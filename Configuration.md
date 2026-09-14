@@ -42,7 +42,7 @@ Parameters for the explicit `-master` command (never applied automatically): `MA
 
 ### Short MP4 render
 
-`SHORT_MP4_CLIP_SECONDS=58` (standard short clips are hard-capped at 58 s; a full-length `_FullSong` variant renders when the source audio is longer), 4320x7680 portrait, `SHORT_MP4_VIDEO_CODEC=libx264` with `h264_videotoolbox` fallback, CRF 18 / VT quality 60, `yuv420p`, ALAC audio.
+`SHORT_MP4_CLIP_SECONDS=58` (the effective cap is `min(SHORT_MP4_CLIP_SECONDS, 58)` s; a full-length `_FullSong` variant renders when the source audio is longer), 4320x7680 portrait, `SHORT_MP4_VIDEO_CODEC=libx264` with `h264_videotoolbox` fallback, CRF 18 / VT quality 60, `yuv420p`, ALAC audio.
 
 ### Image processing
 

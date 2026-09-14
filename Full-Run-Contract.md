@@ -6,7 +6,7 @@ The full production pipeline (`-full` / `-run`) produces a complete YouTube deli
 
 Place these in `Output/` (or the configured `SRC_DIR`):
 
-- Exactly 1 source audio file: `.flac`, `.wav`, or `.mp3` (archival `*_RF64`/`*_BW64` companions are excluded from source selection)
+- Exactly 1 source audio file: `.flac`, `.wav`, or `.mp3` (archival `*_RF64`/`*_BW64` companions are excluded from source selection). The run renames it to `1_source.<ext>`, moving its companion family with it, and names every deliverable `1.*`.
 - Source images are identified by **orientation**, not by filename:
   - **one landscape image** — required, any size, upscaled to the 8K master
   - **one portrait image** — optional, any size, used for the fitted shorts
@@ -28,9 +28,9 @@ Place these in `Output/` (or the configured `SRC_DIR`):
 - Audio: internal-standard WAV (24-bit, 96 kHz, stereo RF64), ALAC M4A, 320 kbps MP3
 - Archival: `*_RF64.flac`, `*_RF64.wav`, `*_BW64.wav` (delivery-only; never reused as full-run source inputs). There is no `*_BW64.flac` — BW64 is a WAV-only container standard, so a FLAC counterpart could only ever duplicate the RF64 FLAC
 - Video: main MP4 (HEVC ladder, 7680x4320) and four portrait shorts (H264 ladder, 4320x7680, ALAC audio):
-  - `_8K_Short.mp4` — image fitted inside the frame with black padding, hard-capped at 58 s
+  - `_8K_Short.mp4` — image fitted inside the frame with black padding, capped at `min(SHORT_MP4_CLIP_SECONDS, 58)` s
   - `_8K_Short_CenterCut.mp4` — centre of the landscape 8K master scaled to cover and cropped, filling the frame with no padding
-  - `_FullSong` companions of both, rendered when the source audio is longer than the cap
+  - `_FullSong` companions of both, rendered when the source audio is longer than the cap (a source within 0.01 s of the cap counts as being at it)
 
 ## Album run (`-album`)
 
