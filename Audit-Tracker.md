@@ -2,7 +2,7 @@
 
 Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
-Updated 2026-09-14 · known-total **100** · done **94** · open **6** · blocked **0**
+Updated 2026-09-14 · known-total **100** · done **95** · open **5** · blocked **0**
 
 Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
 
@@ -24,7 +24,6 @@ _none_
 | #0051 | S2 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:992,1170,1029,508 | Redundant padding verification, uncached ffmpeg -filters, per-file ladder resolution | START |
 | #0058 | S2 | repo | converter (binary); docs/KNOWN_GOOD_VERSIONS.md | Checked-in release binary has no verifiable provenance (no SHA-256, adhoc signature, no tag) | START |
 | #0059 | S2 | repo/CI | .github/workflows/ci.yml:24,27-32,39-40 | CI not reproducible: unpinned action, latest-Xcode selection, unpinned brew formulae | START |
-| #0073 | S2 | converter (lint) | AUDIT/baseline/swiftlint-by-rule-4bb136a.txt | swiftlint baseline 533 (56 error-level): fix the actionable rules; structural rules deferred with rationale | START |
 
 ## Deferred
 
@@ -101,6 +100,7 @@ _none_
 | #0070 | S2 | LoudnormArgument clamping untested at the exact bounds | LoudnormArgument clamps tested at the exact bounds (-70, -5, -9, 0, 1, 50), rounding edges, '-0.00', a -120..120 sweep and non-finite inputs. | e33815c |
 | #0071 | S2 | Config validation gaps (ranges, empty strings, zero byte targets, CRC chunk bound, negative message) and only 3 keys tested | requireRange/requireNumericRange/requireProjectStandard helpers; rules for WAV_WRITE_BEXT, FLAC_COMPRESSION_LEVEL, PNG levels, JPEG byte targets, filter/sampling non-empty, CRF 0-51, VT quality 1-100, CRC_CHUNK_BYTES <= 64 MiB; composite standard messages split per key; parseInt says non-negative. Table-driven test of 96 invalid values, boundary acceptance test, repository config.txt loads warning-free. | 87c940b |
 | #0072 | S2 | Short-cap boundary untested and duration thresholds inconsistent between short paths | #0066 the test config's HEVC fallback is libx265 so hosts without hevc_videotoolbox still verify, plus a fallback test; #0067 proves the fade-out fixture breaches delivery QC; #0068 observes the one-pass mastering fallback log; #0072 extracts needsFullSongCompanion and tests the cap boundaries; #0097 adds three -doctor failure tests. | 7fd628f |
+| #0073 | S2 | swiftlint baseline 533 (56 error-level): fix the actionable rules; structural rules deferred with rationale | Wraps 26 over-long lines, renames the 1-2 character identifiers in the VisualSubs geometry helpers and the CRC table locals, renames the unit test class to ConverterTests, replaces the 4-member tuple with a named struct, and merges verifyVideoRender into the spec-based verifyRenderedVideo; the 19 structural errors are deferred with a recorded rationale. | 555c2c5 |
 | #0074 | S2 | periphery-flagged unused declarations (6 unused, 15 assign-only) — prove reachability, then remove or retain with reason | Deletes rankedFullRunImageCandidates, the 4-arg decodeAudioToCanonicalPCM overload, ProcessRunner.fileManager, RIFFChunkWalker.first(_:), aipixResizeArguments' unused filter/colorSpace params, and two test-side dead declarations; records why projectRoot and the assignOnlyProperty records are retained. | dc15b65 |
 | #0075 | S2 | Dead branches, tautological guards, dead parameters, redundant discards | Removes the tautological m4a guard, the dead writeBext/FLAC override parameters, the redundant ffmpeg switch and fullRunImageRank's unreachable fallback, simplifies the bw64 size ternary, labels the shared audio preflight per action, and caps the album duration tolerance below the inter-track gap (with a test). | 2609059 |
 | #0076 | S3 | cancelledBeforeSuspension can retain a marker for an already-resumed waiter | wait() records its id in an `arming` set until enqueue() runs; cancelWaiter() only leaves a cancelledBeforeSuspension marker for an armed id, so a cancel after signal() resumed the waiter is a no-op. Adds test-visible waiterCount / pendingCancellationCount, a waitUntil spin helper and a 500-iteration signal-vs-cancel race test. The actor moves to Sources/converter/AsyncSemaphore.swift (Support.swift crossed swiftlint's 400-line file limit). | 24e52d7 |
