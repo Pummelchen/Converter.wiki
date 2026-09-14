@@ -2,7 +2,7 @@
 
 Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
-Updated 2026-09-14 · known-total **100** · done **95** · open **5** · blocked **0**
+Updated 2026-09-14 · known-total **100** · done **97** · open **3** · blocked **0**
 
 Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
 
@@ -22,8 +22,6 @@ _none_
 | id | sev | module | file:line | title | status |
 |---|---|---|---|---|---|
 | #0051 | S2 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:992,1170,1029,508 | Redundant padding verification, uncached ffmpeg -filters, per-file ladder resolution | START |
-| #0058 | S2 | repo | converter (binary); docs/KNOWN_GOOD_VERSIONS.md | Checked-in release binary has no verifiable provenance (no SHA-256, adhoc signature, no tag) | START |
-| #0059 | S2 | repo/CI | .github/workflows/ci.yml:24,27-32,39-40 | CI not reproducible: unpinned action, latest-Xcode selection, unpinned brew formulae | START |
 
 ## Deferred
 
@@ -87,6 +85,8 @@ _none_
 | #0055 | S2 | Fitted portrait still double-sharpens derived masters and user Vertical_8K.png | The fitted portrait still is sharpened only when its source is the raw discovered portrait; FullRunImageArtifacts.shortVideoImageIsRawArtwork distinguishes it from Vertical_8K.png and the generated NFT8K, which are used as-is. The magick argv moves into portraitShortStillsArguments(...). | 56536a3 |
 | #0056 | S2 | shortenMP4 upscales with ffmpeg's default scaler instead of the configured flags | The -mp4toshort filter graph is built by VideoPipeline.mp4ToShortVideoFilter(), whose scale step now carries flags=<VIDEO_MP4_SCALE_FILTER>+accurate_rnd+full_chroma_int like every other render path. | dc65cd5 |
 | #0057 | S2 | Orientation classification ignores EXIF orientation; square images silently treated as landscape | ImageProbe reads magick %[orientation]; displayedWidth/displayedHeight transpose orientations 5-8 and imageDimensions returns displayed geometry, so an EXIF-rotated phone JPEG is classified as portrait. Square sources are warned about and used as the landscape source. | 0a98ca1 |
+| #0058 | S2 | Checked-in release binary has no verifiable provenance (no SHA-256, adhoc signature, no tag) | #0058 the committed release binary is rebuilt from the audited source and its size/SHA-256/signature/source commit are recorded in docs/BINARY_PROVENANCE.md + docs/converter.sha256, with a CI checksum gate; #0059 CI pins actions/checkout by SHA, asserts Swift 6.3.3, drops the unpinned brew update, limits permissions and adds the strict C++ build. | f3bef99 |
+| #0059 | S2 | CI not reproducible: unpinned action, latest-Xcode selection, unpinned brew formulae | #0058 the committed release binary is rebuilt from the audited source and its size/SHA-256/signature/source commit are recorded in docs/BINARY_PROVENANCE.md + docs/converter.sha256, with a CI checksum gate; #0059 CI pins actions/checkout by SHA, asserts Swift 6.3.3, drops the unpinned brew update, limits permissions and adds the strict C++ build. | f3bef99 |
 | #0060 | S2 | Personal track list committed as the production album.txt | Renames the personal album.txt to album.example.txt (documented template), git-ignores album.txt, and makes the missing-album-file error point at the template; README and docs/FORMATS.md updated. | bef61c4 |
 | #0061 | S2 | Bridge does not bound channels; libbw64 uint16 blockAlignment wraps to heap overflow (unreachable via config today) | #0061 the bridge rejects a channels/bit-depth combination whose WAV block alignment would overflow libbw64's uint16; #0062 the vendored sign-compare diagnostics are suppressed around the libbw64 include only, so the strict -Wall -Wextra -Werror build now succeeds. | de57d52 |
 | #0062 | S2 | Strict C++ flags (-Wall -Wextra -Werror) fail on three benign sign-compare warnings in vendored libbw64 | #0061 the bridge rejects a channels/bit-depth combination whose WAV block alignment would overflow libbw64's uint16; #0062 the vendored sign-compare diagnostics are suppressed around the libbw64 include only, so the strict -Wall -Wextra -Werror build now succeeds. | de57d52 |
