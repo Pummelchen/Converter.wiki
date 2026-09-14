@@ -2,7 +2,7 @@
 
 Project task and open-bug tracker for the pre-production audit. Mirrors `AUDIT/ledger.md` on the `audit/2026-09-13` branch (the ledger is the source of truth; this page is generated from it by `AUDIT/tools/render_wiki.py`). Baseline commit `4bb136a`.
 
-Updated 2026-09-14 · known-total **100** · done **73** · open **27** · blocked **0**
+Updated 2026-09-14 · known-total **100** · done **75** · open **25** · blocked **0**
 
 Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
 
@@ -34,7 +34,6 @@ _none_
 | #0073 | S2 | converter (lint) | AUDIT/baseline/swiftlint-by-rule-4bb136a.txt | swiftlint baseline 533 (56 error-level): fix the actionable rules; structural rules deferred with rationale | START |
 | #0074 | S2 | converter (dead code) | Sources/converter/Actions.swift:114; ImagePipeline.swift:26-27; ProcessRunner.swift:78; ValidationPipeline.swift:857; Tests/IntegrationTestSupport.swift:32 | periphery-flagged unused declarations (6 unused, 15 assign-only) — prove reachability, then remove or retain with reason | START |
 | #0075 | S2 | converter (dead code) | Sources/converter/PipelineCore.swift:347,357-362; Actions.swift:105-110,794-808; BW64Bridge/bw64_bridge.cpp:95; LosslessAudioPipeline.swift:9,30,173-174; AudioPipeline.swift:160-162,264,1955 | Dead branches, tautological guards, dead parameters, redundant discards | START |
-| #0080 | S3 | converter/PipelineCore | Sources/converter/PipelineCore.swift:323-344,271 | Orphan-temp detection keys on local PID only; synced directories across hosts | START |
 | #0086 | S3 | converter/AudioPipeline | Sources/converter/AudioPipeline.swift:1378,1694-1706 | Magic bytes-per-sample and missing free-space check on the BW64 path | START |
 | #0088 | S3 | converter/Config+VideoPipeline | Sources/converter/VideoPipeline.swift:230,240,244; Config.swift:393,397 | Config colour/scale-filter values spliced into the filter graph with only non-empty validation | START |
 | #0089 | S3 | converter/VideoPipeline | Sources/converter/VideoPipeline.swift:334,386,467 | ALAC M4A decoded and re-encoded for every video although stream copy is bit-transparent | START |
@@ -45,7 +44,6 @@ _none_
 | #0096 | S3 | converterTests | Sources/Tests/converterTests/converterTests.swift:108-115 | SchedulerProfile tested via its summary string | START |
 | #0097 | S3 | converterTests | Sources/Tests/converterTests/PipelineIntegrationTests.swift:1902-1911 | -doctor has only a no-throw happy path | START |
 | #0098 | S3 | converterTests | Sources/Tests/converterTests/PipelineIntegrationTests.swift:529,534 | Exact ffmpeg bass filter string pinned without a stated reason | START |
-| #0100 | S3 | converter/Actions | Sources/converter/Actions.swift (normalizedFullRunSource / resolveFullAudio) | Full-run source is renamed before preflight; a corrupt source loses its original name in the error | START |
 
 ## Deferred
 
@@ -119,6 +117,7 @@ _none_
 | #0077 | S3 | Post-install failure message lists nothing when a tool is present but non-functional | DependencyBootstrapper.unusableToolDescriptions probes each tool with isUsableTool and reports 'not found' versus 'installed but fails its -version probe', so the post-install error always names the offending commands. | 2c71af1 |
 | #0078 | S3 | ensureWritableDirectory accepts a regular file at OUT_DIR | #0078 ensureWritableDirectory rejects a regular file at the directory path with 'Not a directory' instead of letting isWritableFile accept it. #0079 ProcessResult carries terminationSignal and ProcessRunner.failureDetail names a signal death ('killed by signal N (SIGNAME)') instead of reporting the raw number as an exit code. | 9a721d9 |
 | #0079 | S3 | Signal deaths reported as ordinary exit codes | #0078 ensureWritableDirectory rejects a regular file at the directory path with 'Not a directory' instead of letting isWritableFile accept it. #0079 ProcessResult carries terminationSignal and ProcessRunner.failureDetail names a signal death ('killed by signal N (SIGNAME)') instead of reporting the raw number as an exit code. | 9a721d9 |
+| #0080 | S3 | Orphan-temp detection keys on local PID only; synced directories across hosts | Temp files carry a host token (<host>.<pid>.<uuid>) and orphan cleanup only reclaims temps whose token matches this machine; untokenized legacy names are left alone. Test fixtures updated to the new format. | 1613e77 |
 | #0081 | S3 | LUFS rebase widens the tolerance symmetrically | AudioQCPolicy gains minimumLUFSOverride/maximumLUFSOverride; loudnessPreservingQCPolicy moves only the breached LUFS bound (measured -/+ 0.1) and QC issue text names the real window. | bccf942 |
 | #0082 | S3 | PREFLIGHT_SECONDS, DURATION_TOLERANCE_SEC, CRC_CHUNK_BYTES supported but undocumented | config.txt documents PREFLIGHT_SECONDS, DURATION_TOLERANCE_SEC and CRC_CHUNK_BYTES with defaults; test asserts config.txt keys == ProjectConfig.supportedKeys and shipped values == defaults. Wiki Configuration page pending (#0030). | bbf40ef |
 | #0083 | S3 | Noise seed is Int.random; reruns not reproducible | crc32(for:) is split into crc32Value(for:) -> UInt32 plus the hex wrapper; noiseSeed(for:segment:) XORs that CRC with a per-position salt (NoiseSegment.leading/.trailing) and the two segment builders take the seed explicitly. verifyNoisePadding starts with verifyNoisePaddedProgrammeAudible, which probes the span between the two transition silences and rejects max_volume <= -70 dBFS. Two integration tests. | ee37ce5 |
@@ -128,4 +127,5 @@ _none_
 | #0091 | S3 | Stale .converter_bw64_writer ignore entry | #0091 removes the dead .converter_bw64_writer ignore entry. #0092 documents -doctor, -clean, -matrix, -list and -help in a new docs/FORMATS.md maintenance table and notes the -fadeflac alias for -fade. | 557dbe0 |
 | #0092 | S3 | Maintenance commands and -fadeflac alias missing from FORMATS.md | #0091 removes the dead .converter_bw64_writer ignore entry. #0092 documents -doctor, -clean, -matrix, -list and -help in a new docs/FORMATS.md maintenance table and notes the -fadeflac alias for -fade. | 557dbe0 |
 | #0099 | S3 | Test target compiles with two warnings (bare 'Error' existential, unused 'wav' binding) | PipelineIntegrationTests.swift: ResultBox<Result<ProcessResult, any Error>>; unused `let wav` binding in testMasterCommandProducesMasteredOutputsWithinPolicy replaced by `_ =`. | 9343977 |
+| #0100 | S3 | Full-run source is renamed before preflight; a corrupt source loses its original name in the error | stepFull preflights the sole discovered source before resolveFullAudio renames it, and fullAudioPreparation skips the duplicate preflight for the normalized 1_source name; the rename helper remains a pure resolver. | 8ede5fd |
 
