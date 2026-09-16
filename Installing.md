@@ -20,13 +20,25 @@ Then confirm everything converter needs is actually usable:
 
 ## Getting the binary
 
-A prebuilt Apple Silicon binary named `converter` ships at the repository root, so cloning is enough to start.
+A prebuilt Apple Silicon binary named `converter` ships at the repository root, so cloning is enough
+to start. The current version is **1.1** — see [`VERSION`](https://github.com/Pummelchen/Converter/blob/main/VERSION).
 
-To build it yourself you need Swift tools 6.3.3 or newer (Xcode command line tools):
+The same binary is attached to every [GitHub release](https://github.com/Pummelchen/Converter/releases)
+together with `converter.sha256`. Verify a download before running it:
+
+```bash
+shasum -a 256 -c converter.sha256
+```
+
+The binary is Apple Silicon (`arm64`) only, ad-hoc signed and **not notarized**, so macOS quarantines
+it. Once the checksum verifies, clear the flag with `xattr -dr com.apple.quarantine ./converter`.
+
+To build it yourself you need Swift tools 6.4 or newer (Xcode 27):
 
 ```bash
 swift build --package-path Sources -c release
-cp Sources/.build/arm64-apple-macosx/release/converter ./converter
+# Swift 6.4 moved the products, so ask SwiftPM where they are instead of hardcoding the path.
+cp "$(swift build --package-path Sources -c release --show-bin-path)/converter" ./converter
 chmod +x ./converter
 ```
 
