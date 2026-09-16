@@ -1,14 +1,13 @@
 # Audit Tracker
 
 The project tracker for this repository — **the only one**. It lists open and blocked work and
-nothing else; the in-repo audit ledger and its tooling were removed when the audit closed, so this
-page is maintained by hand. A closed item leaves this page and lives on in the git history: its fix
-is a commit whose message begins `audit(#id):`, and the user-visible ones are described in
-`CHANGELOG.md`.
+nothing else. A closed item is removed from this page when it is fixed; its record is the git
+history, where every fix is a commit whose message begins `audit(#id):`, and `CHANGELOG.md` for the
+user-visible ones.
 
-Updated 2026-09-16 · audited total **162** (ids `#0001`–`#0162`) · done **161** · open **0** · blocked **1**
+Updated 2026-09-16 · open **0** · blocked **1**
 
-Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. Status flow: START → PROGRESS → TEST → AUDIT → DONE, or BLOCKED (with owner).
+Severity: S0 go-live blocker · S1 high · S2 medium · S3 low. A blocked item names its owner and the reason it cannot move.
 
 ## Open S0 / S1
 
@@ -27,10 +26,3 @@ _none_
 ## Deferred
 
 _none_
-
-## Closed
-
-Not listed here. All 161 completed tasks — the two pre-production audits and the account-wide
-Swift 6.4 conversion among them — are recorded in the git history of
-[`Pummelchen/Converter`](https://github.com/Pummelchen/Converter/commits/main), and this page is the
-tracker for what is still open.
