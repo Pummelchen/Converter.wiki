@@ -20,7 +20,7 @@ Full run inputs: exactly 1 source audio (`.flac`/`.wav`/`.mp3`) plus either exac
 | `-m4atomp4` | Exactly 1 `*_8K.png` + exactly 1 `.m4a` -> main MP4 |
 | `-mp4toshort` | One or more `.mp4` -> `_Short.mp4` portrait clips capped at 58 s |
 
-`-mp3toshort` was renamed to `-nfttoshort`; the old flag is rejected with an actionable error. All short outputs preserve source audio loudness. The standard short clips are capped at `min(SHORT_MP4_CLIP_SECONDS, 58)` seconds; when the source audio is longer, `-short`, `-nfttoshort`, and the full run additionally render `_FullSong` companions with the same portrait graphics. Every short is produced in two framings — fitted (`_8K_Short`) and centre-cut (`_8K_Short_CenterCut`), the latter filling the frame from the middle of the 8K master with no black padding.
+`-mp3toshort` is no longer a valid name — see [If you are upgrading](#if-you-are-upgrading-from-an-older-command-set). All short outputs preserve source audio loudness. The standard short clips are capped at `min(SHORT_MP4_CLIP_SECONDS, 58)` seconds; when the source audio is longer, `-short`, `-nfttoshort`, and the full run additionally render `_FullSong` companions with the same portrait graphics. Every short is produced in two framings — fitted (`_8K_Short`) and centre-cut (`_8K_Short_CenterCut`), the latter filling the frame from the middle of the 8K master with no black padding.
 
 ## Audio actions
 
@@ -69,7 +69,19 @@ Album build actions (`-flactoalbum`, `-mp3toalbum`, `-wavtoalbum`) read track or
 
 `--config FILE`, `--profile NAME`, `--src-dir DIR`, `--out-dir DIR`, `--output-dir DIR`, `--output-file FILE` (must resolve directly inside `OUT_DIR`), `--overwrite`, `--keep-full-name`, `--lowercase-prefix`, `--continue-on-error`, `--trailing-silence`, `--sharpness FLOAT`, `--sleep-seconds FLOAT`, `--num-dots N`, `--dot-size N`, `--max-attempts N`, `--seed N`, `--open`, `--debug`.
 
-Removed flags throw explicit errors: `-mp3toshort`, `-jpegtopng`, `-pngtojpeg`, `--recursive`, `--image`, `--audio`, `--album-file`.
+### If you are upgrading from an older command set
+
+These names no longer exist. Each is rejected with a message naming its replacement, so an old
+script fails immediately instead of quietly doing something else.
+
+| Old name | Use instead |
+|---|---|
+| `-mp3toshort` | `-nfttoshort` |
+| `-jpegtopng` | `-jpgtopng` |
+| `-pngtojpeg` | `-pngtojpg` |
+| `--recursive` | withdrawn — discovery is always non-recursive |
+| `--image`, `--audio` | withdrawn — inputs are discovered from `SRC_DIR` by type |
+| `--album-file` | withdrawn — use `album.txt` or `-album` |
 
 Environment variables: `SRC_DIR`, `OUT_DIR`, `OUTPUT_DIR`, `CONFIG_FILE`, `DEBUG`, `CONVERTER_ROOT`, `CONVERTER_NAME`, and `CONVERTER_AUTO_INSTALL_DEPS=1` to opt into dependency auto-install (off by default — see [Installing](Installing)).
 

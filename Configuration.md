@@ -51,3 +51,47 @@ Parameters for the explicit `-master` command (never applied automatically): `MA
 ### Album and fades
 
 `ALBUM_SILENCE_SECS=2`, `WAV_FADE_DUR=10`.
+
+## A worked example
+
+Say you want quieter deliveries than the default −12 LUFS, a sharper 8K upscale, and a slightly
+smaller main video — without typing options on every run. Edit `config.txt`:
+
+```ini
+# Delivery QC: −16 LUFS with a tighter tolerance than the default 8 LU
+AUDIO_QC_TARGET_LUFS=-16
+AUDIO_QC_LUFS_TOLERANCE=4
+
+# Portrait deliverables are judged against their own keys
+SHORT_AUDIO_QC_TARGET_LUFS=-16
+SHORT_AUDIO_QC_LUFS_TOLERANCE=4
+
+# Sharper 8K upscale (default 1.2)
+IMAGE_AIPIX_SHARPNESS=1.4
+
+# Smaller main video (default CRF 18; higher is smaller)
+VIDEO_MP4_SOFTWARE_CRF=20
+```
+
+Validate it before you convert anything. `-doctor` reads every key and names the one that is wrong:
+
+```bash
+./converter -doctor
+```
+
+Then run as usual — the command line does not change:
+
+```bash
+./converter -full
+```
+
+For a one-off, leave the project's `config.txt` alone and point a single run somewhere else, or pick
+a built-in profile:
+
+```bash
+./converter -full --config ~/profiles/quiet.txt
+./converter -full --profile fast_preview
+```
+
+The full list of shipped keys, with their defaults and comments, is the
+[`config.txt`](https://github.com/Pummelchen/Converter/blob/main/config.txt) in the repository.

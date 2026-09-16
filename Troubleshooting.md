@@ -132,9 +132,11 @@ Converter verifies existing outputs and reuses valid ones. Force a rebuild with 
 
 That is the default — batch actions fail closed. Use `--continue-on-error` to process everything possible and receive a summary of what failed.
 
-**Renamed or removed flags**
+**`Unknown option: -mp3toshort` (or another name from an older command set)**
 
-`-mp3toshort` → `-nfttoshort`; `-jpegtopng` → `-jpgtopng`; `-pngtojpeg` → `-pngtojpg`. `--recursive`, `--image`, `--audio` and `--album-file` are gone. Each rejects with a message naming its replacement.
+The flag was renamed or withdrawn. Each old name is rejected with a message naming its
+replacement — see [Commands → If you are upgrading](Commands#if-you-are-upgrading-from-an-older-command-set)
+for the full list.
 
 ---
 
