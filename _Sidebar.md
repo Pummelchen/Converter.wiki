@@ -5,4 +5,4 @@
 - [Configuration](Configuration)
 - [Troubleshooting](Troubleshooting)
 - [Installing](Installing)
-- [Audit Tracker](Audit-Tracker)
+- [Project Tracker](Project-Tracker)
